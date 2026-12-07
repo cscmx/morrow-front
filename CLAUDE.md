@@ -10,3 +10,4 @@ API docs are in `docs/API_README.md` and `docs/postman/`.
 If something is unclear or contradictory, ask before writing code.
 Never delete branches. Keep all feature branches after merging.
 After every "shadcn add": uninstall the "cn" package if it comes back, and import cn from "@/lib/utils".
+Read docs/PLAN.md for the commit list.
