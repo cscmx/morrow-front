@@ -1,0 +1,37 @@
+# MORROW - Commit Plan
+
+Atomic commits, in order; each ends with a working app.
+
+1. **chore: scaffold app.** ✅ DONE. Vite + React + TS strict + Tailwind + shadcn
+init, fonts, mesh background, `.env.example`, `.gitignore` (adds
+`.DS_Store`). Libs: react, vite, typescript, tailwindcss, shadcn base
+(radix-ui, class-variance-authority, clsx, tailwind-merge, lucide-react,
+tw-animate-css).
+2. **feat: API client and auth core.** ✅ DONE. axios instance, interceptors,
+AuthContext, token/user storage, 401 handling, **tests**. Libs: axios, plus
+vitest (+ @testing-library/react, jsdom). Vitest approved.
+3. **feat: landing and login/register.** Landing page, unified auth form,
+errors from 422/401. Uses shadcn button, input, card, label. No new libs.
+4. **feat: calendar bootstrap and empty shell.** GET /calendars, create "My
+calendar" if empty, greeting, Settings popover with Logout, return to
+Landing. Uses shadcn popover. No new libs.
+5. **feat: basic calendar.** FullCalendar (month/week/day/list) loading
+appointments by `start`/`end`, date formatter **tested**, event color from
+the first member (neutral gray otherwise). Libs: @fullcalendar/react, core,
+daygrid, timegrid, list, interaction.
+6. **feat: appointments create/edit/delete (desktop).** Modal form,
+click-date and click-event, delete confirmation, **overlap check with warning
+(tested)**. Uses shadcn dialog, select, switch, textarea.
+7. **feat: members CRUD.** Sidebar member list with color dots, form (name,
+DOB, category datalist, color swatches), 409 modal, members multi-select in
+the appointment form. No new libs.
+8. **feat: desktop layout complete.** Logo, live clock, mini-calendar,
+upcoming list, topbar (view toggles, date range title, "+ New Appointment").
+Mini-calendar is a small FullCalendar daygrid. No new libs.
+9. **feat: filters.** By member (API `member_id`), "No members" (frontend),
+"Highlights only" (frontend). No new libs.
+10. **feat: responsive mobile.** Hamburger drawer (shadcn Sheet), compact
+clock, FAB, bottom-left Settings, bottom sheet for views and filters,
+appointment form as bottom sheet. No new libs.
+11. **style: polish.** Empty/loading/error states, toasts, highlight styling,
+final visual pass, README with run instructions.
