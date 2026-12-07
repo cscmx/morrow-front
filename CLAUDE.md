@@ -8,3 +8,4 @@ Follow these documents in every task:
 
 API docs are in `docs/API_README.md` and `docs/postman/`.
 If something is unclear or contradictory, ask before writing code.
+Never delete branches. Keep all feature branches after merging.
