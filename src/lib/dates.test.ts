@@ -48,14 +48,25 @@ describe('formatFormDate (form values, local time)', () => {
 })
 
 describe('toApiRange', () => {
-  it('maps FullCalendar start and end to API start and end params', () => {
+  it('maps FullCalendar start and end to API start and end params as Y-m-d', () => {
     const range = toApiRange({
       start: new Date(Date.UTC(2026, 11, 1, 0, 0, 0)),
       end: new Date(Date.UTC(2026, 11, 8, 0, 0, 0)),
     })
     expect(range).toEqual({
-      start: '2026-12-01 00:00:00',
-      end: '2026-12-08 00:00:00',
+      start: '2026-12-01',
+      end: '2026-12-08',
+    })
+  })
+
+  it('drops the time part and does not shift the day near midnight', () => {
+    const range = toApiRange({
+      start: new Date(Date.UTC(2026, 11, 7, 23, 30, 0)),
+      end: '2026-12-09T10:45:00+01:00',
+    })
+    expect(range).toEqual({
+      start: '2026-12-07',
+      end: '2026-12-09',
     })
   })
 })
