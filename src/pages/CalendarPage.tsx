@@ -1,14 +1,62 @@
+import { useState } from 'react'
 import { LogOut, Settings } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
+import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
+import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
+import { toInputDateTime } from '@/lib/appointmentForm'
+import type { AppointmentFormValues } from '@/lib/appointmentForm'
+import type { Appointment } from '@/types'
+
+interface Editor {
+  initialValues: AppointmentFormValues
+  // Set when editing an existing appointment.
+  appointment?: Appointment
+}
 
 // Basic calendar: the sidebar and topbar are added in later features.
 export function CalendarPage() {
   const { user, logout } = useAuth()
   const { calendar, loading, error } = useCalendar()
+  const [editor, setEditor] = useState<Editor | null>(null)
+  const [deleting, setDeleting] = useState<Appointment | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
+
+  const refresh = () => setRefreshKey((key) => key + 1)
+
+  function openCreate(date: Date) {
+    setEditor({
+      initialValues: {
+        title: '',
+        description: '',
+        start: toInputDateTime(date),
+        end: '',
+        isHighlighted: false,
+      },
+    })
+  }
+
+  function openEdit(appointment: Appointment) {
+    setEditor({
+      appointment,
+      initialValues: {
+        title: appointment.title,
+        description: appointment.description ?? '',
+        start: toInputDateTime(appointment.start_date_time),
+        end: toInputDateTime(appointment.end_date_time),
+        isHighlighted: appointment.is_highlighted,
+      },
+    })
+  }
+
+  function askDelete() {
+    if (!editor?.appointment) return
+    setDeleting(editor.appointment)
+    setEditor(null)
+  }
 
   return (
     <main className="relative flex h-screen flex-col gap-4 p-6 pb-24">
@@ -20,8 +68,38 @@ export function CalendarPage() {
         <>
           <h1 className="font-heading text-3xl text-gray-900">Hello, {user?.name}</h1>
           <div className="min-h-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
-            <AppointmentCalendar calendarId={calendar.id} />
+            <AppointmentCalendar
+              calendarId={calendar.id}
+              onDateClick={openCreate}
+              onEventClick={openEdit}
+              refreshKey={refreshKey}
+            />
           </div>
+
+          {editor && (
+            <AppointmentFormDialog
+              open
+              onOpenChange={(open) => !open && setEditor(null)}
+              calendarId={calendar.id}
+              initialValues={editor.initialValues}
+              appointmentId={editor.appointment?.id}
+              onSaved={refresh}
+              onDelete={askDelete}
+            />
+          )}
+
+          {deleting && (
+            <DeleteAppointmentDialog
+              open
+              onOpenChange={(open) => !open && setDeleting(null)}
+              appointmentId={deleting.id}
+              appointmentTitle={deleting.title}
+              onDeleted={() => {
+                setDeleting(null)
+                refresh()
+              }}
+            />
+          )}
         </>
       )}
 

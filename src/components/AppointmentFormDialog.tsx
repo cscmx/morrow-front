@@ -27,6 +27,8 @@ interface AppointmentFormDialogProps {
   // Set when editing: the appointment is updated and ignored by the overlap check.
   appointmentId?: number
   onSaved: () => void
+  // Only used when editing: shows a Delete button.
+  onDelete?: () => void
 }
 
 const OVERLAP_MESSAGE = 'This time overlaps with existing appointments. Do you want to continue?'
@@ -38,6 +40,7 @@ export function AppointmentFormDialog({
   initialValues,
   appointmentId,
   onSaved,
+  onDelete,
 }: AppointmentFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -55,6 +58,7 @@ export function AppointmentFormDialog({
           calendarId={calendarId}
           initialValues={initialValues}
           appointmentId={appointmentId}
+          onDelete={onDelete}
           onCancel={() => onOpenChange(false)}
           onSaved={() => {
             onOpenChange(false)
@@ -72,6 +76,7 @@ interface AppointmentFormProps {
   appointmentId?: number
   onCancel: () => void
   onSaved: () => void
+  onDelete?: () => void
 }
 
 function AppointmentForm({
@@ -80,6 +85,7 @@ function AppointmentForm({
   appointmentId,
   onCancel,
   onSaved,
+  onDelete,
 }: AppointmentFormProps) {
   const [values, setValues] = useState<AppointmentFormValues>(initialValues)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
@@ -217,6 +223,17 @@ function AppointmentForm({
       </div>
 
       <DialogFooter className="mt-2">
+        {appointmentId !== undefined && onDelete && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="rounded-xl text-red-700 sm:mr-auto"
+            disabled={submitting}
+            onClick={onDelete}
+          >
+            Delete
+          </Button>
+        )}
         <Button type="button" variant="outline" className="rounded-xl" onClick={onCancel}>
           Cancel
         </Button>
