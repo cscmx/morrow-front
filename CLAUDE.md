@@ -12,3 +12,4 @@ Never delete branches. Keep all feature branches after merging.
 After every "shadcn add": uninstall the "cn" package if it comes back, and import cn from "@/lib/utils".
 Read docs/PLAN.md for the commit list.
 Never edit or create files with sed, python or cat/heredoc. Always use Edit/Write.
+Before each command or edit, explain in one short line what it does and why.
