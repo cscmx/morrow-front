@@ -13,3 +13,4 @@ After every "shadcn add": uninstall the "cn" package if it comes back, and impor
 Read docs/PLAN.md for the commit list.
 Never edit or create files with sed, python or cat/heredoc. Always use Edit/Write.
 Before each command or edit, explain in one short line what it does and why.
+Never merge branches. I merge them into dev myself.
