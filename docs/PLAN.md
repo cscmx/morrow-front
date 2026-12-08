@@ -21,9 +21,9 @@ Landing. Uses shadcn popover. No new libs.
 appointments by `start`/`end`, date formatter **tested**, event color from
 the first member (neutral gray otherwise). Libs: @fullcalendar/react, core,
 daygrid, timegrid, list, interaction.
-6. **feat: appointments create/edit/delete (desktop).** Modal form,
+6. **feat: appointments create/edit/delete (desktop).** ✅ DONE. Modal form,
 click-date and click-event, delete confirmation, **overlap check with warning
-(tested)**. Uses shadcn dialog, select, switch, textarea.
+(tested)**. Uses shadcn dialog, switch, textarea (select comes in item 7).
 7. **feat: members CRUD.** Sidebar member list with color dots, form (name,
 DOB, category datalist, color swatches), 409 modal, members multi-select in
 the appointment form. No new libs.
@@ -36,4 +36,5 @@ Mini-calendar is a small FullCalendar daygrid. No new libs.
 clock, FAB, bottom-left Settings, bottom sheet for views and filters,
 appointment form as bottom sheet. No new libs.
 11. **style: polish.** Empty/loading/error states, toasts, highlight styling,
-final visual pass, README with run instructions.
+final visual pass, README with run instructions. Review event and UI colors.
+Improve list view format.

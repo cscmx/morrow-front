@@ -1,0 +1,60 @@
+import { formatCalendarDate, formatFormDate } from './dates'
+
+export interface AppointmentFormValues {
+  title: string
+  description: string
+  // datetime-local strings: "YYYY-MM-DDTHH:mm"
+  start: string
+  end: string
+  isHighlighted: boolean
+}
+
+export interface AppointmentPayload {
+  calendar_id: number
+  title: string
+  description: string
+  start_date_time: string
+  end_date_time?: string
+  is_highlighted: boolean
+}
+
+// "YYYY-MM-DDTHH:mm" -> "YYYY-MM-DD HH:mm:00". String only, never through
+// new Date(), so nothing is shifted by the time zone.
+const toApiDateTime = (value: string): string => `${value.replace('T', ' ')}:00`
+
+// FullCalendar (timeZone 'UTC') or API value -> "YYYY-MM-DDTHH:mm" for datetime-local.
+// Reuses formatCalendarDate, so the wall time is kept and nothing is shifted.
+export function toInputDateTime(value: Date | string): string {
+  return formatCalendarDate(value).slice(0, 16).replace(' ', 'T')
+}
+
+// Start proposed when clicking the calendar. Month view clicks are all-day (00:00):
+// today -> next half hour (local time), another day -> 09:00. Timed clicks keep their time.
+export function getDefaultStart(clicked: Date, allDay: boolean, now: Date = new Date()): string {
+  if (!allDay) return toInputDateTime(clicked)
+
+  const day = toInputDateTime(clicked).slice(0, 10)
+  const nowInput = toInputDateTime(formatFormDate(now))
+  if (day !== nowInput.slice(0, 10)) return `${day}T09:00`
+
+  const next = new Date(now)
+  const hasRemainder = next.getSeconds() > 0 || next.getMilliseconds() > 0
+  next.setMinutes(next.getMinutes() + (hasRemainder ? 1 : 0), 0, 0)
+  next.setMinutes(Math.ceil(next.getMinutes() / 30) * 30)
+  return toInputDateTime(formatFormDate(next))
+}
+
+// member_ids is never sent here: on update, omitting it keeps the members.
+export function formToPayload(values: AppointmentFormValues, calendarId: number): AppointmentPayload {
+  const payload: AppointmentPayload = {
+    calendar_id: calendarId,
+    title: values.title,
+    description: values.description,
+    start_date_time: toApiDateTime(values.start),
+    is_highlighted: values.isHighlighted,
+  }
+  if (values.end) {
+    payload.end_date_time = toApiDateTime(values.end)
+  }
+  return payload
+}
