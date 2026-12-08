@@ -1,4 +1,5 @@
 import { api } from '@/lib/api'
+import type { AppointmentPayload } from '@/lib/appointmentForm'
 import { toApiRange } from '@/lib/dates'
 import type { Appointment } from '@/types'
 
@@ -16,4 +17,17 @@ export async function getAppointments(
     params: { calendar_id: calendarId, ...toApiRange(range) },
   })
   return data
+}
+
+// The calendar refetches after each change, so these return nothing.
+export async function createAppointment(payload: AppointmentPayload): Promise<void> {
+  await api.post('/appointments', payload)
+}
+
+export async function updateAppointment(id: number, payload: AppointmentPayload): Promise<void> {
+  await api.put(`/appointments/${id}`, payload)
+}
+
+export async function deleteAppointment(id: number): Promise<void> {
+  await api.delete(`/appointments/${id}`)
 }
