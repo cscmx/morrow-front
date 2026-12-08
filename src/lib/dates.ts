@@ -57,15 +57,18 @@ export function formatFormDate(value: Date): string {
   )
 }
 
+const toApiDay = (value: Date | string): string => formatCalendarDate(value).slice(0, 10)
+
 /**
  * Maps FullCalendar's range (start, end) to the API's `start` and `end` params.
+ * The list endpoint only accepts Y-m-d (no time).
  */
 export function toApiRange(range: { start: Date | string; end: Date | string }): {
   start: string
   end: string
 } {
   return {
-    start: formatCalendarDate(range.start),
-    end: formatCalendarDate(range.end),
+    start: toApiDay(range.start),
+    end: toApiDay(range.end),
   }
 }
