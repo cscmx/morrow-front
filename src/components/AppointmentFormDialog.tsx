@@ -1,0 +1,240 @@
+import { useState } from 'react'
+import type { FormEvent } from 'react'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { Textarea } from '@/components/ui/textarea'
+import { formToPayload } from '@/lib/appointmentForm'
+import type { AppointmentFormValues } from '@/lib/appointmentForm'
+import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
+import { createAppointment, updateAppointment } from '@/services/appointments'
+import { checkOverlaps } from '@/services/overlaps'
+
+interface AppointmentFormDialogProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  calendarId: number
+  initialValues: AppointmentFormValues
+  // Set when editing: the appointment is updated and ignored by the overlap check.
+  appointmentId?: number
+  onSaved: () => void
+}
+
+const OVERLAP_MESSAGE = 'This time overlaps with existing appointments. Do you want to continue?'
+
+export function AppointmentFormDialog({
+  open,
+  onOpenChange,
+  calendarId,
+  initialValues,
+  appointmentId,
+  onSaved,
+}: AppointmentFormDialogProps) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="rounded-2xl bg-white shadow-md sm:max-w-lg">
+        <DialogHeader>
+          <DialogTitle className="font-serif text-2xl text-gray-900">
+            {appointmentId === undefined ? 'New appointment' : 'Edit appointment'}
+          </DialogTitle>
+          <DialogDescription className="text-gray-600">
+            Add the details of the appointment.
+          </DialogDescription>
+        </DialogHeader>
+        {/* DialogContent unmounts when closed, so the form state resets on each open. */}
+        <AppointmentForm
+          calendarId={calendarId}
+          initialValues={initialValues}
+          appointmentId={appointmentId}
+          onCancel={() => onOpenChange(false)}
+          onSaved={() => {
+            onOpenChange(false)
+            onSaved()
+          }}
+        />
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+interface AppointmentFormProps {
+  calendarId: number
+  initialValues: AppointmentFormValues
+  appointmentId?: number
+  onCancel: () => void
+  onSaved: () => void
+}
+
+function AppointmentForm({
+  calendarId,
+  initialValues,
+  appointmentId,
+  onCancel,
+  onSaved,
+}: AppointmentFormProps) {
+  const [values, setValues] = useState<AppointmentFormValues>(initialValues)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
+  const [formError, setFormError] = useState<string | null>(null)
+  const [overlapWarning, setOverlapWarning] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+
+  // Any edit invalidates a pending overlap warning: the check must run again.
+  function update(changes: Partial<AppointmentFormValues>) {
+    setValues((current) => ({ ...current, ...changes }))
+    setOverlapWarning(false)
+  }
+
+  async function save(skipOverlapCheck: boolean) {
+    setFieldErrors({})
+    setFormError(null)
+
+    const errors: Record<string, string> = {}
+    if (!values.start) errors.start_date_time = 'Start date and time are required.'
+    // datetime-local strings have a fixed format, so they compare correctly as text.
+    else if (values.end && values.end <= values.start) {
+      errors.end_date_time = 'The end must be after the start.'
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
+      return
+    }
+
+    setSubmitting(true)
+    try {
+      const payload = formToPayload(values, calendarId)
+      if (!skipOverlapCheck && (await checkOverlaps(payload, appointmentId))) {
+        setOverlapWarning(true)
+        return
+      }
+      if (appointmentId === undefined) {
+        await createAppointment(payload)
+      } else {
+        await updateAppointment(appointmentId, payload)
+      }
+      onSaved()
+    } catch (error) {
+      const apiErrors = getFieldErrors(error)
+      setFieldErrors(apiErrors)
+      // Field errors are shown under their inputs; anything else goes in the banner.
+      if (Object.keys(apiErrors).length === 0) setFormError(getApiErrorMessage(error))
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault()
+    void save(false)
+  }
+
+  return (
+    <form onSubmit={handleSubmit} className="flex flex-col gap-4" noValidate>
+      {formError && (
+        <p role="alert" className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-800">
+          {formError}
+        </p>
+      )}
+
+      {overlapWarning && (
+        <p role="alert" className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+          {OVERLAP_MESSAGE}
+        </p>
+      )}
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="appointment-title">Title</Label>
+        <Input
+          id="appointment-title"
+          value={values.title}
+          onChange={(e) => update({ title: e.target.value })}
+          aria-invalid={Boolean(fieldErrors.title)}
+          required
+        />
+        {fieldErrors.title && <p className="text-sm text-red-700">{fieldErrors.title}</p>}
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <Label htmlFor="appointment-description">Description</Label>
+        <Textarea
+          id="appointment-description"
+          value={values.description}
+          onChange={(e) => update({ description: e.target.value })}
+          aria-invalid={Boolean(fieldErrors.description)}
+        />
+        {fieldErrors.description && (
+          <p className="text-sm text-red-700">{fieldErrors.description}</p>
+        )}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="appointment-start">Start</Label>
+          <Input
+            id="appointment-start"
+            type="datetime-local"
+            value={values.start}
+            onChange={(e) => update({ start: e.target.value })}
+            aria-invalid={Boolean(fieldErrors.start_date_time)}
+            required
+          />
+          {fieldErrors.start_date_time && (
+            <p className="text-sm text-red-700">{fieldErrors.start_date_time}</p>
+          )}
+        </div>
+
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="appointment-end">End (optional)</Label>
+          <Input
+            id="appointment-end"
+            type="datetime-local"
+            min={values.start}
+            value={values.end}
+            onChange={(e) => update({ end: e.target.value })}
+            aria-invalid={Boolean(fieldErrors.end_date_time)}
+          />
+          {fieldErrors.end_date_time && (
+            <p className="text-sm text-red-700">{fieldErrors.end_date_time}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="flex items-center gap-3">
+        <Switch
+          id="appointment-highlight"
+          checked={values.isHighlighted}
+          onCheckedChange={(checked) => update({ isHighlighted: checked })}
+        />
+        <Label htmlFor="appointment-highlight">Highlight</Label>
+      </div>
+
+      <DialogFooter className="mt-2">
+        <Button type="button" variant="outline" className="rounded-xl" onClick={onCancel}>
+          Cancel
+        </Button>
+        {overlapWarning ? (
+          <Button
+            type="button"
+            className="rounded-xl"
+            disabled={submitting}
+            onClick={() => void save(true)}
+          >
+            {submitting ? 'Please wait…' : 'Continue anyway'}
+          </Button>
+        ) : (
+          <Button type="submit" className="rounded-xl" disabled={submitting}>
+            {submitting ? 'Please wait…' : 'Save'}
+          </Button>
+        )}
+      </DialogFooter>
+    </form>
+  )
+}
