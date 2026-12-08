@@ -14,7 +14,7 @@ vitest (+ @testing-library/react, jsdom). Vitest approved.
 errors from 422/401. React Router routes: `/` Landing, `/login` auth form,
 `/calendar` protected placeholder, with a tested `ProtectedRoute`. Uses shadcn
 button, input, card, label. Libs: react-router.
-4. **feat: calendar bootstrap and empty shell.** GET /calendars, create "My
+4. **feat: calendar bootstrap and empty shell.** ✅ DONE. GET /calendars, create "My
 calendar" if empty, greeting, Settings popover with Logout, return to
 Landing. Uses shadcn popover. No new libs.
 5. **feat: basic calendar.** FullCalendar (month/week/day/list) loading
