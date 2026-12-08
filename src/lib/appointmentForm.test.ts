@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formToPayload, toInputDateTime } from './appointmentForm'
+import { formToPayload, getDefaultStart, toInputDateTime } from './appointmentForm'
 
 const values = {
   title: 'Dentist',
@@ -69,5 +69,33 @@ describe('toInputDateTime (FullCalendar / API value -> datetime-local)', () => {
   it('zero-pads every part', () => {
     const date = new Date(Date.UTC(2026, 0, 2, 3, 4, 5))
     expect(toInputDateTime(date)).toBe('2026-01-02T03:04')
+  })
+})
+
+describe('getDefaultStart (start proposed when clicking the calendar)', () => {
+  // FullCalendar (timeZone UTC) gives the clicked day as UTC fields; "now" is local time.
+  const today = new Date(Date.UTC(2026, 11, 8))
+
+  it('month view, today: rounds up to the next half hour', () => {
+    expect(getDefaultStart(today, true, new Date(2026, 11, 8, 21, 22))).toBe('2026-12-08T21:30')
+    expect(getDefaultStart(today, true, new Date(2026, 11, 8, 21, 31))).toBe('2026-12-08T22:00')
+  })
+
+  it('month view, today: keeps an exact half hour', () => {
+    expect(getDefaultStart(today, true, new Date(2026, 11, 8, 21, 30, 0))).toBe('2026-12-08T21:30')
+  })
+
+  it('month view, today: rolls over to the next day after 23:30', () => {
+    expect(getDefaultStart(today, true, new Date(2026, 11, 8, 23, 45))).toBe('2026-12-09T00:00')
+  })
+
+  it('month view, another day: starts at 09:00', () => {
+    const now = new Date(2026, 11, 8, 21, 22)
+    expect(getDefaultStart(new Date(Date.UTC(2026, 11, 10)), true, now)).toBe('2026-12-10T09:00')
+  })
+
+  it('week/day view: keeps the clicked time', () => {
+    const now = new Date(2026, 11, 8, 21, 22)
+    expect(getDefaultStart(new Date(Date.UTC(2026, 11, 8, 14, 30)), false, now)).toBe('2026-12-08T14:30')
   })
 })
