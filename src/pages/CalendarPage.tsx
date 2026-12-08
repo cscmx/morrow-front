@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
-import { toInputDateTime } from '@/lib/appointmentForm'
+import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import type { Appointment } from '@/types'
 
@@ -27,12 +27,12 @@ export function CalendarPage() {
 
   const refresh = () => setRefreshKey((key) => key + 1)
 
-  function openCreate(date: Date) {
+  function openCreate(date: Date, allDay: boolean) {
     setEditor({
       initialValues: {
         title: '',
         description: '',
-        start: toInputDateTime(date),
+        start: getDefaultStart(date, allDay),
         end: '',
         isHighlighted: false,
       },

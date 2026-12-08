@@ -19,7 +19,8 @@ export function getAppointmentColor(appointment: Appointment): string {
 interface AppointmentCalendarProps {
   calendarId: number
   // Clicking a day or time slot: the clicked date, as FullCalendar gives it (UTC).
-  onDateClick: (date: Date) => void
+  // allDay is true for month view clicks and the all-day row.
+  onDateClick: (date: Date, allDay: boolean) => void
   onEventClick: (appointment: Appointment) => void
   // Increase it to refetch the events after a change.
   refreshKey: number
@@ -87,7 +88,7 @@ export function AppointmentCalendar({
         }}
         buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day', list: 'List' }}
         events={loadEvents}
-        dateClick={(info) => onDateClick(info.date)}
+        dateClick={(info) => onDateClick(info.date, info.allDay)}
         eventClick={(info) => onEventClick(info.event.extendedProps.appointment as Appointment)}
         height="100%"
         nowIndicator
