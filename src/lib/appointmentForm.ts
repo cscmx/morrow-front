@@ -1,4 +1,4 @@
-import { formatCalendarDate } from './dates'
+import { formatCalendarDate, formatFormDate } from './dates'
 
 export interface AppointmentFormValues {
   title: string
@@ -26,6 +26,22 @@ const toApiDateTime = (value: string): string => `${value.replace('T', ' ')}:00`
 // Reuses formatCalendarDate, so the wall time is kept and nothing is shifted.
 export function toInputDateTime(value: Date | string): string {
   return formatCalendarDate(value).slice(0, 16).replace(' ', 'T')
+}
+
+// Start proposed when clicking the calendar. Month view clicks are all-day (00:00):
+// today -> next half hour (local time), another day -> 09:00. Timed clicks keep their time.
+export function getDefaultStart(clicked: Date, allDay: boolean, now: Date = new Date()): string {
+  if (!allDay) return toInputDateTime(clicked)
+
+  const day = toInputDateTime(clicked).slice(0, 10)
+  const nowInput = toInputDateTime(formatFormDate(now))
+  if (day !== nowInput.slice(0, 10)) return `${day}T09:00`
+
+  const next = new Date(now)
+  const hasRemainder = next.getSeconds() > 0 || next.getMilliseconds() > 0
+  next.setMinutes(next.getMinutes() + (hasRemainder ? 1 : 0), 0, 0)
+  next.setMinutes(Math.ceil(next.getMinutes() / 30) * 30)
+  return toInputDateTime(formatFormDate(next))
 }
 
 // member_ids is never sent here: on update, omitting it keeps the members.
