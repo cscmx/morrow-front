@@ -10,11 +10,11 @@ tw-animate-css).
 2. **feat: API client and auth core.** ✅ DONE. axios instance, interceptors,
 AuthContext, token/user storage, 401 handling, **tests**. Libs: axios, plus
 vitest (+ @testing-library/react, jsdom). Vitest approved.
-3. **feat: landing and login/register.** Landing page, unified auth form,
+3. **feat: landing and login/register.** ✅ DONE. Landing page, unified auth form,
 errors from 422/401. React Router routes: `/` Landing, `/login` auth form,
 `/calendar` protected placeholder, with a tested `ProtectedRoute`. Uses shadcn
 button, input, card, label. Libs: react-router.
-4. **feat: calendar bootstrap and empty shell.** GET /calendars, create "My
+4. **feat: calendar bootstrap and empty shell.** ✅ DONE. GET /calendars, create "My
 calendar" if empty, greeting, Settings popover with Logout, return to
 Landing. Uses shadcn popover. No new libs.
 5. **feat: basic calendar.** FullCalendar (month/week/day/list) loading

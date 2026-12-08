@@ -14,7 +14,8 @@
 - We will work commit by commit (atomic commits). Once a commit is finished and tested, we move to the next one.
 
 ## 3. Testing Strategy (Minimalist)
-- **Do NOT use the full TDD cycle (Red/Green).** Write the implementation and the test together.
+- **Use TDD (Red → Green) only for critical logic**: commit the failing test first, then the implementation that makes it pass, as separate commits.
+- **UI is written without tests.**
 - **Test only critical logic:**
   - Authentication (login, token storage, 401 redirect).
   - Date formatting (mapping FullCalendar dates to the API format).
