@@ -17,7 +17,7 @@ button, input, card, label. Libs: react-router.
 4. **feat: calendar bootstrap and empty shell.** ✅ DONE. GET /calendars, create "My
 calendar" if empty, greeting, Settings popover with Logout, return to
 Landing. Uses shadcn popover. No new libs.
-5. **feat: basic calendar.** FullCalendar (month/week/day/list) loading
+5. **feat: basic calendar.** ✅ DONE. FullCalendar (month/week/day/list) loading
 appointments by `start`/`end`, date formatter **tested**, event color from
 the first member (neutral gray otherwise). Libs: @fullcalendar/react, core,
 daygrid, timegrid, list, interaction.
