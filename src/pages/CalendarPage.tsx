@@ -1,5 +1,4 @@
 import { LogOut, Settings } from 'lucide-react'
-import { useNavigate } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAuth } from '@/context/AuthContext'
@@ -9,12 +8,6 @@ import { useCalendar } from '@/context/CalendarContext'
 export function CalendarPage() {
   const { user, logout } = useAuth()
   const { loading, error } = useCalendar()
-  const navigate = useNavigate()
-
-  async function handleLogout() {
-    await logout()
-    navigate('/', { replace: true })
-  }
 
   return (
     <main className="relative flex min-h-screen items-center justify-center p-6">
@@ -37,7 +30,7 @@ export function CalendarPage() {
             <Button
               variant="ghost"
               className="w-full justify-start text-gray-900"
-              onClick={handleLogout}
+              onClick={() => void logout()}
             >
               <LogOut />
               Log out
