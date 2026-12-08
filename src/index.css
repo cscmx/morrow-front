@@ -111,3 +111,33 @@
     @apply font-sans;
     }
 }
+
+/* FullCalendar: replace default colors (minimal; full visual pass is item 11). */
+.fc {
+    --fc-border-color: #E5E7EB;
+    --fc-button-bg-color: #FFFFFF;
+    --fc-button-border-color: #E5E7EB;
+    --fc-button-text-color: #1F2937;
+    --fc-button-hover-bg-color: #F3F4F6;
+    --fc-button-hover-border-color: #E5E7EB;
+    --fc-button-active-bg-color: #E5E7EB;
+    --fc-button-active-border-color: #E5E7EB;
+    --fc-today-bg-color: #FAF5EE;
+    --fc-event-text-color: #1F2937;
+    --fc-list-event-hover-bg-color: #F3F4F6;
+    --fc-now-indicator-color: #1F2937;
+}
+.fc .fc-toolbar-title {
+    font-family: var(--font-heading);
+    color: #1F2937;
+}
+.fc .fc-button {
+    box-shadow: none;
+    text-transform: capitalize;
+}
+.fc .fc-button:focus {
+    box-shadow: none;
+}
+.fc .fc-event {
+    border-radius: 0.5rem;
+}
