@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formToPayload } from './appointmentForm'
+import { formToPayload, toInputDateTime } from './appointmentForm'
 
 const values = {
   title: 'Dentist',
@@ -40,5 +40,34 @@ describe('formToPayload', () => {
 
   it('never sends member_ids (members come in a later item)', () => {
     expect(formToPayload(values, 1)).not.toHaveProperty('member_ids')
+  })
+})
+
+describe('toInputDateTime (FullCalendar / API value -> datetime-local)', () => {
+  it('formats a Date from FullCalendar (timeZone UTC) using UTC getters', () => {
+    const date = new Date(Date.UTC(2026, 11, 1, 10, 0, 0))
+    expect(toInputDateTime(date)).toBe('2026-12-01T10:00')
+  })
+
+  it('does not shift the day near midnight', () => {
+    const date = new Date(Date.UTC(2026, 11, 31, 23, 30, 0))
+    expect(toInputDateTime(date)).toBe('2026-12-31T23:30')
+  })
+
+  it('keeps the wall time of an API ISO string (UTC) without shifting', () => {
+    expect(toInputDateTime('2026-12-01T10:00:00.000000Z')).toBe('2026-12-01T10:00')
+  })
+
+  it('drops the seconds and the offset of an ISO string', () => {
+    expect(toInputDateTime('2026-12-01T10:45:30+01:00')).toBe('2026-12-01T10:45')
+  })
+
+  it('formats a date-only string (month view click) at midnight', () => {
+    expect(toInputDateTime('2026-12-01')).toBe('2026-12-01T00:00')
+  })
+
+  it('zero-pads every part', () => {
+    const date = new Date(Date.UTC(2026, 0, 2, 3, 4, 5))
+    expect(toInputDateTime(date)).toBe('2026-01-02T03:04')
   })
 })
