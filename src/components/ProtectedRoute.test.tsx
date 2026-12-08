@@ -14,7 +14,7 @@ function renderAt(path: string) {
     <AuthProvider>
       <MemoryRouter initialEntries={[path]}>
         <Routes>
-          <Route path="/login" element={<p>Login page</p>} />
+          <Route path="/" element={<p>Landing page</p>} />
           <Route
             path="/calendar"
             element={
@@ -41,10 +41,10 @@ describe('ProtectedRoute', () => {
 
   afterEach(cleanup)
 
-  it('redirects to /login when there is no session', () => {
+  it('redirects to the landing page when there is no session', () => {
     renderAt('/calendar')
 
-    expect(screen.queryByText('Login page')).not.toBeNull()
+    expect(screen.queryByText('Landing page')).not.toBeNull()
     expect(screen.queryByText('Calendar page')).toBeNull()
   })
 
@@ -54,10 +54,10 @@ describe('ProtectedRoute', () => {
     renderAt('/calendar')
 
     expect(screen.queryByText('Calendar page')).not.toBeNull()
-    expect(screen.queryByText('Login page')).toBeNull()
+    expect(screen.queryByText('Landing page')).toBeNull()
   })
 
-  it('redirects to /login when a 401 ends the session', async () => {
+  it('redirects to the landing page when a 401 ends the session', async () => {
     storeSession()
     api.defaults.adapter = async (config: InternalAxiosRequestConfig) => {
       const response = { data: {}, status: 401, statusText: '', headers: {}, config }
@@ -70,7 +70,7 @@ describe('ProtectedRoute', () => {
       await api.get('/calendars').catch(() => {})
     })
 
-    expect(screen.queryByText('Login page')).not.toBeNull()
+    expect(screen.queryByText('Landing page')).not.toBeNull()
     expect(screen.queryByText('Calendar page')).toBeNull()
   })
 })
