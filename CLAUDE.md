@@ -11,3 +11,4 @@ If something is unclear or contradictory, ask before writing code.
 Never delete branches. Keep all feature branches after merging.
 After every "shadcn add": uninstall the "cn" package if it comes back, and import cn from "@/lib/utils".
 Read docs/PLAN.md for the commit list.
+Never edit files with sed -i or python. Always use the Edit tool.
