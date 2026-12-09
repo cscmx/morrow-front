@@ -38,3 +38,4 @@ appointment form as bottom sheet. No new libs.
 11. **style: polish.** Empty/loading/error states, toasts, highlight styling,
 final visual pass, README with run instructions. Review event and UI colors.
 Improve list view format.
+Optional: API appointments_count on members, to warn before delete instead of after.
