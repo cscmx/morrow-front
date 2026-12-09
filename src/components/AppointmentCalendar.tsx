@@ -6,7 +6,7 @@ import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { EventSourceFunc } from '@fullcalendar/core'
-import { formatFormDate } from '@/lib/dates'
+import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -28,6 +28,8 @@ interface AppointmentCalendarProps {
   refreshKey: number
   // Lets the page drive the calendar (go to a date, change view).
   calendarRef: RefObject<FullCalendar | null>
+  // Day picked in the mini-calendar, as "YYYY-MM-DD". It is highlighted in every view.
+  selectedDate: string | null
 }
 
 export function AppointmentCalendar({
@@ -36,8 +38,15 @@ export function AppointmentCalendar({
   onEventClick,
   refreshKey,
   calendarRef,
+  selectedDate,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
+
+  // Adds the highlight class to the selected day (day cells, week headers, list headers).
+  const selectedDayClass = (arg: { date: Date }): string[] =>
+    selectedDate && formatCalendarDate(arg.date).slice(0, 10) === selectedDate
+      ? ['fc-day-selected']
+      : []
 
   useEffect(() => {
     // 0 is the initial render: FullCalendar already fetches by itself.
@@ -86,6 +95,8 @@ export function AppointmentCalendar({
         initialView="dayGridMonth"
         timeZone="UTC"
         now={() => formatFormDate(new Date())}
+        dayCellClassNames={selectedDayClass}
+        dayHeaderClassNames={selectedDayClass}
         headerToolbar={{
           left: 'prev,next today',
           center: 'title',

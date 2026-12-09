@@ -142,6 +142,13 @@
     border-radius: 0.5rem;
 }
 
+/* Day picked in the mini-calendar: soft lavender in month, week and list views. */
+.fc .fc-day-selected,
+.fc .fc-day-selected.fc-day-today,
+.fc .fc-list-day.fc-day-selected .fc-list-day-cushion {
+    background-color: #E4DAF3;
+}
+
 /* Mini-calendar: compact month grid without borders. */
 .mini-calendar .fc {
     --fc-border-color: transparent;

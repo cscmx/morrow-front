@@ -10,6 +10,7 @@ import { SettingsMenu } from '@/components/SettingsMenu'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
+import { formatCalendarDate } from '@/lib/dates'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import type { Appointment } from '@/types'
 
@@ -27,6 +28,8 @@ export function CalendarPage() {
   const [deleting, setDeleting] = useState<Appointment | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
   const calendarRef = useRef<FullCalendar>(null)
+  // Day picked in the mini-calendar ("YYYY-MM-DD"), highlighted in the main calendar.
+  const [selectedDate, setSelectedDate] = useState<string | null>(null)
 
   const refresh = () => setRefreshKey((key) => key + 1)
 
@@ -83,7 +86,12 @@ export function CalendarPage() {
         <>
           <div className="flex min-h-0 flex-1 gap-4">
             <aside className="flex w-64 shrink-0 flex-col gap-4">
-              <MiniCalendar onSelectDate={(date) => calendarRef.current?.getApi().gotoDate(date)} />
+              <MiniCalendar
+                onSelectDate={(date) => {
+                  setSelectedDate(formatCalendarDate(date).slice(0, 10))
+                  calendarRef.current?.getApi().gotoDate(date)
+                }}
+              />
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <MemberList onChanged={refresh} />
               </div>
@@ -96,6 +104,7 @@ export function CalendarPage() {
                 onEventClick={openEdit}
                 refreshKey={refreshKey}
                 calendarRef={calendarRef}
+                selectedDate={selectedDate}
               />
             </div>
           </div>
