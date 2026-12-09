@@ -3,6 +3,8 @@ import type FullCalendar from '@fullcalendar/react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
 
 const VIEWS = [
   { type: 'timeGridDay', label: 'Day' },
@@ -14,11 +16,19 @@ const VIEWS = [
 interface CalendarTopbarProps {
   calendarRef: RefObject<FullCalendar | null>
   view: CalendarView
+  highlightsOnly: boolean
+  onHighlightsOnlyChange: (value: boolean) => void
   onNewAppointment: () => void
 }
 
-// View toggles, date range title with navigation, and the new appointment button.
-export function CalendarTopbar({ calendarRef, view, onNewAppointment }: CalendarTopbarProps) {
+// View toggles, date range title with navigation, highlights toggle and the new appointment button.
+export function CalendarTopbar({
+  calendarRef,
+  view,
+  highlightsOnly,
+  onHighlightsOnlyChange,
+  onNewAppointment,
+}: CalendarTopbarProps) {
   const api = () => calendarRef.current?.getApi()
 
   return (
@@ -48,6 +58,17 @@ export function CalendarTopbar({ calendarRef, view, onNewAppointment }: Calendar
         <Button size="sm" variant="outline" onClick={() => api()?.today()}>
           Today
         </Button>
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Switch
+          id="highlights-only"
+          checked={highlightsOnly}
+          onCheckedChange={onHighlightsOnlyChange}
+        />
+        <Label htmlFor="highlights-only" className="text-sm text-gray-900">
+          Highlights only
+        </Label>
       </div>
 
       <Button className="rounded-xl" onClick={onNewAppointment}>

@@ -8,6 +8,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 import type { EventClickArg, EventSourceFunc } from '@fullcalendar/core'
 import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
+import { filterAppointments } from '@/lib/filters'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -33,6 +34,10 @@ interface AppointmentCalendarProps {
   selectedDate: string | null
   // Called when the visible range or the view changes (for the topbar).
   onViewChange: (view: CalendarView) => void
+  // Filters: memberId goes to the API, the other two are applied here.
+  memberId?: number
+  noMembers: boolean
+  highlightsOnly: boolean
 }
 
 export interface CalendarView {
@@ -48,6 +53,9 @@ export function AppointmentCalendar({
   calendarRef,
   selectedDate,
   onViewChange,
+  memberId,
+  noMembers,
+  highlightsOnly,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
   // List view rows that are expanded (by appointment id).
@@ -87,11 +95,11 @@ export function AppointmentCalendar({
 
   const loadEvents: EventSourceFunc = useCallback(
     (info, success, failure) => {
-      getAppointments(calendarId, { start: info.start, end: info.end })
+      getAppointments(calendarId, { start: info.start, end: info.end }, memberId)
         .then((appointments) => {
           setError(false)
           success(
-            appointments.map((appointment) => {
+            filterAppointments(appointments, { noMembers, highlightsOnly }).map((appointment) => {
               const color = getAppointmentColor(appointment)
               return {
                 id: String(appointment.id),
@@ -111,7 +119,7 @@ export function AppointmentCalendar({
           failure(err)
         })
     },
-    [calendarId],
+    [calendarId, memberId, noMembers, highlightsOnly],
   )
 
   return (
