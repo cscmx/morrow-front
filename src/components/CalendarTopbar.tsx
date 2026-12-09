@@ -31,6 +31,8 @@ export function CalendarTopbar({
   onNewAppointment,
 }: CalendarTopbarProps) {
   const api = () => calendarRef.current?.getApi()
+  // The agenda has a fixed range, so there is nothing to navigate.
+  const isAgenda = view.type === AGENDA_VIEW
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm">
@@ -49,13 +51,19 @@ export function CalendarTopbar({
       </div>
 
       <div className="flex items-center gap-2">
-        <Button size="icon" variant="ghost" aria-label="Previous" onClick={() => api()?.prev()}>
-          <ChevronLeft />
-        </Button>
-        <h2 className="min-w-48 text-center text-xl text-gray-900">{view.title}</h2>
-        <Button size="icon" variant="ghost" aria-label="Next" onClick={() => api()?.next()}>
-          <ChevronRight />
-        </Button>
+        {!isAgenda && (
+          <Button size="icon" variant="ghost" aria-label="Previous" onClick={() => api()?.prev()}>
+            <ChevronLeft />
+          </Button>
+        )}
+        <h2 className="min-w-48 text-center text-xl text-gray-900">
+          {isAgenda ? 'Upcoming' : view.title}
+        </h2>
+        {!isAgenda && (
+          <Button size="icon" variant="ghost" aria-label="Next" onClick={() => api()?.next()}>
+            <ChevronRight />
+          </Button>
+        )}
         <Button size="sm" variant="outline" onClick={() => api()?.today()}>
           Today
         </Button>
