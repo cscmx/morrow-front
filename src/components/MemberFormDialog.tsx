@@ -16,6 +16,8 @@ import { useMembers } from '@/context/MembersContext'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
 import {
   getMemberCategories,
+  getTodayInputDate,
+  isFutureDate,
   memberFormToPayload,
   MEMBER_COLOR_NAMES,
   MEMBER_COLORS,
@@ -84,8 +86,13 @@ function MemberForm({ initialValues, memberId, onCancel, onSaved }: MemberFormPr
     setFieldErrors({})
     setFormError(null)
 
-    if (!values.name.trim()) {
-      setFieldErrors({ name: 'The name is required.' })
+    const errors: Record<string, string> = {}
+    if (!values.name.trim()) errors.name = 'The name is required.'
+    if (isFutureDate(values.dateOfBirth)) {
+      errors.date_of_birth = 'The date of birth cannot be in the future.'
+    }
+    if (Object.keys(errors).length > 0) {
+      setFieldErrors(errors)
       return
     }
 
@@ -133,6 +140,7 @@ function MemberForm({ initialValues, memberId, onCancel, onSaved }: MemberFormPr
         <Input
           id="member-dob"
           type="date"
+          max={getTodayInputDate()}
           value={values.dateOfBirth}
           onChange={(e) => update({ dateOfBirth: e.target.value })}
           aria-invalid={Boolean(fieldErrors.date_of_birth)}

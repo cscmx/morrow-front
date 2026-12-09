@@ -28,6 +28,19 @@ export interface MemberPayload {
   color: string
 }
 
+// Local date as "YYYY-MM-DD", for <input type="date"> (max and comparisons).
+// Built from local parts, never toISOString(), so the day is not shifted by the time zone.
+export function getTodayInputDate(now: Date = new Date()): string {
+  const month = String(now.getMonth() + 1).padStart(2, '0')
+  const day = String(now.getDate()).padStart(2, '0')
+  return `${now.getFullYear()}-${month}-${day}`
+}
+
+// "YYYY-MM-DD" strings have a fixed format, so they compare correctly as text.
+export function isFutureDate(value: string, now: Date = new Date()): boolean {
+  return value !== '' && value > getTodayInputDate(now)
+}
+
 // Categories already used in the calendar, for the datalist. Case and
 // surrounding spaces are ignored so "Pet" and " pet " are not suggested twice.
 export function getMemberCategories(members: Member[]): string[] {
