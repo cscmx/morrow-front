@@ -19,6 +19,10 @@ export function getApiErrorMessage(error: unknown): string {
   return GENERIC_MESSAGE
 }
 
+export function isConflictError(error: unknown): boolean {
+  return axios.isAxiosError(error) && error.response?.status === 409
+}
+
 export function getFieldErrors(error: unknown): Record<string, string> {
   if (!axios.isAxiosError<ValidationBody>(error)) return {}
   if (error.response?.status !== 422) return {}

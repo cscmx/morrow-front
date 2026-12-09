@@ -3,6 +3,7 @@ import { LogOut, Settings } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
 import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
+import { MemberList } from '@/components/MemberList'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useAuth } from '@/context/AuthContext'
@@ -67,13 +68,18 @@ export function CalendarPage() {
       {calendar && (
         <>
           <h1 className="font-heading text-3xl text-gray-900">Hello, {user?.name}</h1>
-          <div className="min-h-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
-            <AppointmentCalendar
-              calendarId={calendar.id}
-              onDateClick={openCreate}
-              onEventClick={openEdit}
-              refreshKey={refreshKey}
-            />
+          <div className="flex min-h-0 flex-1 gap-4">
+            <aside className="w-64 shrink-0 overflow-y-auto">
+              <MemberList />
+            </aside>
+            <div className="min-h-0 min-w-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
+              <AppointmentCalendar
+                calendarId={calendar.id}
+                onDateClick={openCreate}
+                onEventClick={openEdit}
+                refreshKey={refreshKey}
+              />
+            </div>
           </div>
 
           {editor && (
