@@ -10,6 +10,7 @@ import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
 import { filterAppointments } from '@/lib/filters'
+import { useIsMobile } from '@/lib/useIsMobile'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -66,6 +67,10 @@ export function AppointmentCalendar({
   highlightsOnly,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
+  const isMobile = useIsMobile()
+  // Current view type, to size each view differently on mobile. Same value = no re-render.
+  const [viewType, setViewType] = useState('dayGridMonth')
+  const isAgenda = viewType === AGENDA_VIEW
   // List view rows that are expanded (by appointment id).
   const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
 
@@ -166,7 +171,10 @@ export function AppointmentCalendar({
         dayCellClassNames={selectedDayClass}
         dayHeaderClassNames={selectedDayClass}
         headerToolbar={false}
-        datesSet={(info) => onViewChange({ type: info.view.type, title: info.view.title })}
+        datesSet={(info) => {
+          setViewType(info.view.type)
+          onViewChange({ type: info.view.type, title: info.view.title })
+        }}
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
         eventClick={handleEventClick}
@@ -176,7 +184,12 @@ export function AppointmentCalendar({
           if (info.view.type !== AGENDA_VIEW && description) info.el.title = description
         }}
         views={views}
-        height="100%"
+        // Mobile month: no height, so aspectRatio sets the cell shape (FullCalendar ignores it
+        // when a height is set). Mobile list: natural height, so the page scrolls.
+        // Extra events go behind "+more".
+        height={isMobile ? (isAgenda ? 'auto' : undefined) : '100%'}
+        aspectRatio={isMobile && !isAgenda ? 1 : undefined}
+        dayMaxEvents={isMobile}
         nowIndicator
         eventDisplay="block"
       />

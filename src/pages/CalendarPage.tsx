@@ -158,7 +158,7 @@ export function CalendarPage() {
   )
 
   return (
-    <main className="flex h-dvh flex-col gap-3 p-3 lg:gap-4 lg:p-6">
+    <main className="flex min-h-dvh flex-col gap-3 p-3 xl:h-dvh xl:min-h-0 xl:gap-4 xl:p-6">
       <header className="flex items-center justify-between gap-2">
         {isMobile && calendar ? (
           <>
@@ -178,7 +178,7 @@ export function CalendarPage() {
             <div className="flex items-baseline gap-4">
               <span className="text-3xl tracking-wide text-gray-900">MORROW</span>
               {user && (
-                <span className="hidden font-heading text-lg text-gray-700 lg:inline">
+                <span className="hidden font-heading text-lg text-gray-700 xl:inline">
                   Hello, {user.name}
                 </span>
               )}
@@ -197,7 +197,7 @@ export function CalendarPage() {
       )}
       {calendar && (
         <>
-          <div className="flex min-h-0 flex-1 gap-4">
+          <div className="flex gap-4 xl:min-h-0 xl:flex-1">
             {isMobile ? (
               <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <SheetContent side="left" className="flex w-80 flex-col gap-4 p-4">
@@ -213,7 +213,7 @@ export function CalendarPage() {
             ) : (
               <aside className="flex w-64 shrink-0 flex-col gap-4">{desktopSidebar}</aside>
             )}
-            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+            <div className="flex min-w-0 flex-1 flex-col gap-4 xl:min-h-0">
               {!isMobile && (
                 <CalendarTopbar
                   calendarRef={calendarRef}
@@ -227,7 +227,7 @@ export function CalendarPage() {
                   }}
                 />
               )}
-              <div className="min-h-0 flex-1 rounded-2xl bg-white p-2 shadow-sm lg:p-4">
+              <div className="rounded-2xl bg-white p-2 shadow-sm xl:min-h-0 xl:flex-1 xl:p-4">
                 <AppointmentCalendar
                   calendarId={calendar.id}
                   onDateClick={openCreate}

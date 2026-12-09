@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-// Same breakpoint as Tailwind's `lg`: below 1024px the layout is mobile/tablet.
-const QUERY = '(max-width: 1023px)'
+// Same breakpoint as Tailwind's `xl`: below 1280px the layout is mobile/tablet.
+const QUERY = '(max-width: 1279px)'
 
 function subscribe(onChange: () => void) {
   const media = window.matchMedia(QUERY)
