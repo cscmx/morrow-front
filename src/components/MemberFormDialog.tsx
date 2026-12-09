@@ -16,8 +16,10 @@ import { useMembers } from '@/context/MembersContext'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
 import {
   getMemberCategories,
+  getMinBirthInputDate,
   getTodayInputDate,
   isFutureDate,
+  isTooOldDate,
   memberFormToPayload,
   MEMBER_COLOR_NAMES,
   MEMBER_COLORS,
@@ -96,6 +98,8 @@ function MemberForm({ initialValues, memberId, onCancel, onSaved }: MemberFormPr
     if (!values.name.trim()) errors.name = 'The name is required.'
     if (isFutureDate(values.dateOfBirth)) {
       errors.date_of_birth = 'The date of birth cannot be in the future.'
+    } else if (isTooOldDate(values.dateOfBirth)) {
+      errors.date_of_birth = 'The date of birth cannot be more than 120 years ago.'
     }
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -146,6 +150,7 @@ function MemberForm({ initialValues, memberId, onCancel, onSaved }: MemberFormPr
         <Input
           id="member-dob"
           type="date"
+          min={getMinBirthInputDate()}
           max={getTodayInputDate()}
           value={values.dateOfBirth}
           onChange={(e) => update({ dateOfBirth: e.target.value })}
