@@ -1,0 +1,80 @@
+import { useEffect, useState } from 'react'
+import { formatCalendarDate, formatFormDate } from '@/lib/dates'
+import { getUpcoming } from '@/lib/upcoming'
+import { getAppointmentsFrom } from '@/services/appointments'
+import type { Appointment } from '@/types'
+
+const MAX_ITEMS = 5
+
+// The API value is a wall time stored as UTC (the calendar shows it unshifted),
+// so it is formatted with timeZone 'UTC', like "Dec 15 · 10:00 AM".
+function formatWhen(value: string): string {
+  const date = new Date(`${formatCalendarDate(value).replace(' ', 'T')}Z`)
+  const day = date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' })
+  const time = date.toLocaleTimeString('en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone: 'UTC',
+  })
+  return `${day} · ${time}`
+}
+
+interface UpcomingAppointmentsProps {
+  calendarId: number
+  onSelect: (appointment: Appointment) => void
+  // Increase it to refetch after a change.
+  refreshKey: number
+}
+
+// The next appointments from today (local date), title and time only.
+export function UpcomingAppointments({
+  calendarId,
+  onSelect,
+  refreshKey,
+}: UpcomingAppointmentsProps) {
+  const [appointments, setAppointments] = useState<Appointment[]>([])
+  const [error, setError] = useState(false)
+
+  useEffect(() => {
+    let cancelled = false
+    const now = formatFormDate(new Date())
+    getAppointmentsFrom(calendarId, now.slice(0, 10))
+      .then((result) => {
+        if (cancelled) return
+        setError(false)
+        setAppointments(getUpcoming(result, now, MAX_ITEMS))
+      })
+      .catch(() => {
+        if (!cancelled) setError(true)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [calendarId, refreshKey])
+
+  return (
+    <section className="rounded-2xl bg-white p-4 shadow-sm">
+      <h2 className="mb-2 text-lg text-gray-900">Upcoming</h2>
+      {error && <p className="text-sm text-gray-700">Could not load your appointments.</p>}
+      {!error && appointments.length === 0 && (
+        <p className="text-sm text-gray-700">No upcoming appointments.</p>
+      )}
+      <ul className="flex flex-col gap-1">
+        {appointments.map((appointment) => (
+          <li key={appointment.id}>
+            <button
+              type="button"
+              onClick={() => onSelect(appointment)}
+              className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-gray-100"
+            >
+              <span className="block truncate text-sm text-gray-900">{appointment.title}</span>
+              <span className="block text-xs text-gray-700">
+                {formatWhen(appointment.start_date_time)}
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

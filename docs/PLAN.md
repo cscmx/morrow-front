@@ -27,7 +27,7 @@ click-date and click-event, delete confirmation, **overlap check with warning
 7. **feat: members CRUD.** ✅ DONE. Sidebar member list with color dots, form (name,
 DOB, category datalist, color swatches), 409 modal, members multi-select in
 the appointment form. No new libs.
-8. **feat: desktop layout complete.** Logo, live clock, mini-calendar,
+8. **feat: desktop layout complete.** ✅ DONE. Logo, live clock, mini-calendar,
 upcoming list, topbar (view toggles, date range title, "+ New Appointment").
 Mini-calendar is a small FullCalendar daygrid. No new libs.
 9. **feat: filters.** By member (API `member_id`), "No members" (frontend),
@@ -39,3 +39,8 @@ appointment form as bottom sheet. No new libs.
 final visual pass, README with run instructions. Review event and UI colors.
 Improve list view format.
 Optional: API appointments_count on members, to warn before delete instead of after.
+Optional: details popover on event click (view before edit).
+Optional: "+ New member" chip in the appointment form that opens MemberFormDialog
+and selects the new member after saving.
+Optional (API): include appointments that start before the range and end inside it
+(index filters by start_date_time >= start).

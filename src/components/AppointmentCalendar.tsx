@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import type { RefObject } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import type { EventSourceFunc } from '@fullcalendar/core'
+import type { EventClickArg, EventSourceFunc } from '@fullcalendar/core'
+import { ListEventContent } from '@/components/ListEventContent'
+import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -24,6 +27,17 @@ interface AppointmentCalendarProps {
   onEventClick: (appointment: Appointment) => void
   // Increase it to refetch the events after a change.
   refreshKey: number
+  // Lets the page drive the calendar (go to a date, change view).
+  calendarRef: RefObject<FullCalendar | null>
+  // Day picked in the mini-calendar, as "YYYY-MM-DD". It is highlighted in every view.
+  selectedDate: string | null
+  // Called when the visible range or the view changes (for the topbar).
+  onViewChange: (view: CalendarView) => void
+}
+
+export interface CalendarView {
+  type: string
+  title: string
 }
 
 export function AppointmentCalendar({
@@ -31,14 +45,45 @@ export function AppointmentCalendar({
   onDateClick,
   onEventClick,
   refreshKey,
+  calendarRef,
+  selectedDate,
+  onViewChange,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
-  const calendarRef = useRef<FullCalendar>(null)
+  // List view rows that are expanded (by appointment id).
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
+
+  function toggleExpanded(id: number) {
+    setExpandedIds((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+
+  // List view: the edit button opens the editor, any other click toggles the row.
+  // Other views: a click opens the editor.
+  function handleEventClick(info: EventClickArg) {
+    const appointment = info.event.extendedProps.appointment as Appointment
+    if (info.view.type !== 'listWeek') return onEventClick(appointment)
+
+    const target = info.jsEvent.target
+    if (target instanceof Element && target.closest('[data-edit-appointment]')) {
+      return onEventClick(appointment)
+    }
+    toggleExpanded(appointment.id)
+  }
+
+  // Adds the highlight class to the selected day (day cells, week headers, list headers).
+  const selectedDayClass = (arg: { date: Date }): string[] =>
+    selectedDate && formatCalendarDate(arg.date).slice(0, 10) === selectedDate
+      ? ['fc-day-selected']
+      : []
 
   useEffect(() => {
     // 0 is the initial render: FullCalendar already fetches by itself.
     if (refreshKey > 0) calendarRef.current?.getApi().refetchEvents()
-  }, [refreshKey])
+  }, [refreshKey, calendarRef])
 
   const loadEvents: EventSourceFunc = useCallback(
     (info, success, failure) => {
@@ -81,15 +126,32 @@ export function AppointmentCalendar({
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         timeZone="UTC"
-        headerToolbar={{
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-        }}
-        buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day', list: 'List' }}
+        now={() => formatFormDate(new Date())}
+        dayCellClassNames={selectedDayClass}
+        dayHeaderClassNames={selectedDayClass}
+        headerToolbar={false}
+        datesSet={(info) => onViewChange({ type: info.view.type, title: info.view.title })}
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
-        eventClick={(info) => onEventClick(info.event.extendedProps.appointment as Appointment)}
+        eventClick={handleEventClick}
+        eventDidMount={(info) => {
+          // Native tooltip with the description (List rows expand to show it instead).
+          const { description } = info.event.extendedProps.appointment as Appointment
+          if (info.view.type !== 'listWeek' && description) info.el.title = description
+        }}
+        views={{
+          listWeek: {
+            eventContent: (arg) => {
+              const appointment = arg.event.extendedProps.appointment as Appointment
+              return (
+                <ListEventContent
+                  appointment={appointment}
+                  expanded={expandedIds.has(appointment.id)}
+                />
+              )
+            },
+          },
+        }}
         height="100%"
         nowIndicator
         eventDisplay="block"

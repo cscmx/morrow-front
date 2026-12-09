@@ -19,6 +19,17 @@ export async function getAppointments(
   return data
 }
 
+// Appointments starting on or after `fromDay` ("YYYY-MM-DD"), ordered by start date by the API.
+export async function getAppointmentsFrom(
+  calendarId: number,
+  fromDay: string,
+): Promise<Appointment[]> {
+  const { data } = await api.get<Appointment[]>('/appointments', {
+    params: { calendar_id: calendarId, start: fromDay },
+  })
+  return data
+}
+
 // The calendar refetches after each change, so these return nothing.
 export async function createAppointment(payload: AppointmentPayload): Promise<void> {
   await api.post('/appointments', payload)
