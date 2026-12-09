@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
+import { Menu } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
@@ -11,11 +12,22 @@ import type { MemberFilter } from '@/components/MemberList'
 import { MiniCalendar } from '@/components/MiniCalendar'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { UpcomingAppointments } from '@/components/UpcomingAppointments'
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
+import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
+import { useIsMobile } from '@/lib/useIsMobile'
 import type { Appointment } from '@/types'
 
 interface Editor {
@@ -24,9 +36,11 @@ interface Editor {
   appointment?: Appointment
 }
 
-// Desktop layout: header, sidebar, topbar and the calendar.
+// Header, sidebar, topbar and the calendar. On mobile the sidebar is a drawer.
 export function CalendarPage() {
   const { user, logout } = useAuth()
+  const isMobile = useIsMobile()
+  const [drawerOpen, setDrawerOpen] = useState(false)
   const { calendar, loading, error } = useCalendar()
   const [editor, setEditor] = useState<Editor | null>(null)
   const [deleting, setDeleting] = useState<Appointment | null>(null)
@@ -85,14 +99,74 @@ export function CalendarPage() {
     setEditor(null)
   }
 
-  return (
-    <main className="flex h-screen flex-col gap-4 p-6">
-      <header className="flex items-center justify-between">
-        <div className="flex items-baseline gap-4">
-          <span className="text-3xl tracking-wide text-gray-900">MORROW</span>
-          {user && <span className="font-heading text-lg text-gray-700">Hello, {user.name}</span>}
+  // Desktop sidebar: mini-calendar, members, upcoming appointments and settings.
+  const desktopSidebar = calendar && (
+    <>
+      <MiniCalendar
+        onSelectDate={(date) => {
+          setSelectedDate(formatCalendarDate(date).slice(0, 10))
+          calendarRef.current?.getApi().gotoDate(date)
+        }}
+      />
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <MemberList filter={memberFilter} onFilterChange={setMemberFilter} onChanged={refresh} />
+        <UpcomingAppointments
+          calendarId={calendar.id}
+          onSelect={openEdit}
+          refreshKey={refreshKey}
+          memberId={memberId}
+          noMembers={noMembers}
+          highlightsOnly={highlightsOnly}
+        />
+      </div>
+      <SettingsMenu onLogout={() => void logout()} />
+    </>
+  )
+
+  // Mobile drawer: members (with "No members"), the highlights filter and settings.
+  const drawerContent = (
+    <>
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
+        <MemberList filter={memberFilter} onFilterChange={setMemberFilter} onChanged={refresh} />
+        <div className="flex items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">
+          <Switch
+            id="drawer-highlights-only"
+            checked={highlightsOnly}
+            onCheckedChange={setHighlightsOnly}
+          />
+          <Label htmlFor="drawer-highlights-only" className="text-sm text-gray-900">
+            Highlights only
+          </Label>
         </div>
-        <LiveClock />
+      </div>
+      <SettingsMenu onLogout={() => void logout()} />
+    </>
+  )
+
+  return (
+    <main className="flex h-dvh flex-col gap-3 p-3 lg:gap-4 lg:p-6">
+      <header className="flex items-center justify-between">
+        <div className="flex items-center gap-2 lg:items-baseline lg:gap-4">
+          {isMobile && calendar && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="Open menu"
+              className="rounded-full bg-white/70 shadow-sm"
+              onClick={() => setDrawerOpen(true)}
+            >
+              <Menu />
+            </Button>
+          )}
+          <span className="text-2xl tracking-wide text-gray-900 lg:text-3xl">MORROW</span>
+          {user && (
+            <span className="hidden font-heading text-lg text-gray-700 lg:inline">
+              Hello, {user.name}
+            </span>
+          )}
+        </div>
+        {/* The phone already shows the time. */}
+        {!isMobile && <LiveClock />}
       </header>
       {loading && <p className="text-gray-700">Loading your calendar…</p>}
       {error && (
@@ -104,43 +178,36 @@ export function CalendarPage() {
       {calendar && (
         <>
           <div className="flex min-h-0 flex-1 gap-4">
-            <aside className="flex w-64 shrink-0 flex-col gap-4">
-              <MiniCalendar
-                onSelectDate={(date) => {
-                  setSelectedDate(formatCalendarDate(date).slice(0, 10))
-                  calendarRef.current?.getApi().gotoDate(date)
-                }}
-              />
-              <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-                <MemberList
-                  filter={memberFilter}
-                  onFilterChange={setMemberFilter}
-                  onChanged={refresh}
-                />
-                <UpcomingAppointments
-                  calendarId={calendar.id}
-                  onSelect={openEdit}
-                  refreshKey={refreshKey}
-                  memberId={memberId}
-                  noMembers={noMembers}
-                  highlightsOnly={highlightsOnly}
-                />
-              </div>
-              <SettingsMenu onLogout={() => void logout()} />
-            </aside>
+            {isMobile ? (
+              <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
+                <SheetContent side="left" className="flex w-80 flex-col gap-4 p-4">
+                  <SheetHeader className="p-0">
+                    <SheetTitle className="text-2xl tracking-wide">MORROW</SheetTitle>
+                    <SheetDescription className="sr-only">
+                      Members, filters and settings
+                    </SheetDescription>
+                  </SheetHeader>
+                  {drawerContent}
+                </SheetContent>
+              </Sheet>
+            ) : (
+              <aside className="flex w-64 shrink-0 flex-col gap-4">{desktopSidebar}</aside>
+            )}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
-              <CalendarTopbar
-                calendarRef={calendarRef}
-                view={view}
-                highlightsOnly={highlightsOnly}
-                onHighlightsOnlyChange={setHighlightsOnly}
-                onNewAppointment={() => {
-                  // The calendar works in UTC wall time, so "today" is the local date as UTC midnight.
-                  const today = formatFormDate(new Date()).slice(0, 10)
-                  openCreate(new Date(`${today}T00:00:00Z`), true)
-                }}
-              />
-              <div className="min-h-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
+              {!isMobile && (
+                <CalendarTopbar
+                  calendarRef={calendarRef}
+                  view={view}
+                  highlightsOnly={highlightsOnly}
+                  onHighlightsOnlyChange={setHighlightsOnly}
+                  onNewAppointment={() => {
+                    // The calendar works in UTC wall time, so "today" is the local date as UTC midnight.
+                    const today = formatFormDate(new Date()).slice(0, 10)
+                    openCreate(new Date(`${today}T00:00:00Z`), true)
+                  }}
+                />
+              )}
+              <div className="min-h-0 flex-1 rounded-2xl bg-white p-2 shadow-sm lg:p-4">
                 <AppointmentCalendar
                   calendarId={calendar.id}
                   onDateClick={openCreate}
