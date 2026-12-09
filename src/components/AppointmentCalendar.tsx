@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import type { RefObject } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { EventSourceFunc } from '@fullcalendar/core'
+import { formatFormDate } from '@/lib/dates'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -24,6 +26,8 @@ interface AppointmentCalendarProps {
   onEventClick: (appointment: Appointment) => void
   // Increase it to refetch the events after a change.
   refreshKey: number
+  // Lets the page drive the calendar (go to a date, change view).
+  calendarRef: RefObject<FullCalendar | null>
 }
 
 export function AppointmentCalendar({
@@ -31,14 +35,14 @@ export function AppointmentCalendar({
   onDateClick,
   onEventClick,
   refreshKey,
+  calendarRef,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
-  const calendarRef = useRef<FullCalendar>(null)
 
   useEffect(() => {
     // 0 is the initial render: FullCalendar already fetches by itself.
     if (refreshKey > 0) calendarRef.current?.getApi().refetchEvents()
-  }, [refreshKey])
+  }, [refreshKey, calendarRef])
 
   const loadEvents: EventSourceFunc = useCallback(
     (info, success, failure) => {
@@ -81,6 +85,7 @@ export function AppointmentCalendar({
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         timeZone="UTC"
+        now={() => formatFormDate(new Date())}
         headerToolbar={{
           left: 'prev,next today',
           center: 'title',

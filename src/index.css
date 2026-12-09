@@ -141,3 +141,31 @@
 .fc .fc-event {
     border-radius: 0.5rem;
 }
+
+/* Mini-calendar: compact month grid without borders. */
+.mini-calendar .fc {
+    --fc-border-color: transparent;
+    font-size: 0.75rem;
+}
+.mini-calendar .fc .fc-toolbar {
+    margin-bottom: 0.5rem;
+}
+.mini-calendar .fc .fc-toolbar-title {
+    font-size: 0.95rem;
+}
+.mini-calendar .fc .fc-button {
+    padding: 0.15rem 0.4rem;
+    border: none;
+    background: transparent;
+}
+.mini-calendar .fc .fc-daygrid-day-frame {
+    min-height: 0;
+    cursor: pointer;
+}
+.mini-calendar .fc .fc-daygrid-day-number {
+    padding: 0.25rem;
+    margin: 0 auto;
+}
+.mini-calendar .fc .fc-day-today {
+    border-radius: 0.5rem;
+}

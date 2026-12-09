@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
+import type FullCalendar from '@fullcalendar/react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
 import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
 import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
+import { MiniCalendar } from '@/components/MiniCalendar'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
@@ -24,6 +26,7 @@ export function CalendarPage() {
   const [editor, setEditor] = useState<Editor | null>(null)
   const [deleting, setDeleting] = useState<Appointment | null>(null)
   const [refreshKey, setRefreshKey] = useState(0)
+  const calendarRef = useRef<FullCalendar>(null)
 
   const refresh = () => setRefreshKey((key) => key + 1)
 
@@ -80,6 +83,7 @@ export function CalendarPage() {
         <>
           <div className="flex min-h-0 flex-1 gap-4">
             <aside className="flex w-64 shrink-0 flex-col gap-4">
+              <MiniCalendar onSelectDate={(date) => calendarRef.current?.getApi().gotoDate(date)} />
               <div className="min-h-0 flex-1 overflow-y-auto">
                 <MemberList onChanged={refresh} />
               </div>
@@ -91,6 +95,7 @@ export function CalendarPage() {
                 onDateClick={openCreate}
                 onEventClick={openEdit}
                 refreshKey={refreshKey}
+                calendarRef={calendarRef}
               />
             </div>
           </div>
