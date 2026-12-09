@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
+import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -13,6 +14,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
+import { useMembers } from '@/context/MembersContext'
 import { formToPayload } from '@/lib/appointmentForm'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
@@ -87,6 +89,7 @@ function AppointmentForm({
   onSaved,
   onDelete,
 }: AppointmentFormProps) {
+  const { members } = useMembers()
   const [values, setValues] = useState<AppointmentFormValues>(initialValues)
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
@@ -97,6 +100,13 @@ function AppointmentForm({
   function update(changes: Partial<AppointmentFormValues>) {
     setValues((current) => ({ ...current, ...changes }))
     setOverlapWarning(false)
+  }
+
+  function toggleMember(id: number) {
+    const { memberIds } = values
+    update({
+      memberIds: memberIds.includes(id) ? memberIds.filter((item) => item !== id) : [...memberIds, id],
+    })
   }
 
   async function save(skipOverlapCheck: boolean) {
@@ -212,6 +222,40 @@ function AppointmentForm({
           )}
         </div>
       </div>
+
+      <fieldset className="flex flex-col gap-1.5">
+        <legend className="text-sm font-medium text-gray-900">Members</legend>
+        {members.length === 0 ? (
+          <p className="text-sm text-gray-600">No members yet. Add them from the Members list.</p>
+        ) : (
+          <div className="flex flex-wrap gap-2">
+            {members.map((member) => {
+              const selected = values.memberIds.includes(member.id)
+              return (
+                <button
+                  key={member.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleMember(member.id)}
+                  className="flex items-center gap-1.5 rounded-full border border-transparent px-3 py-1 text-sm text-gray-900 outline-none focus-visible:ring-2 focus-visible:ring-gray-900 aria-pressed:border-gray-900 aria-[pressed=false]:bg-white aria-[pressed=false]:border-gray-300"
+                  style={selected ? { backgroundColor: member.color } : undefined}
+                >
+                  {selected ? (
+                    <Check className="size-3.5" />
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="size-2.5 rounded-full"
+                      style={{ backgroundColor: member.color }}
+                    />
+                  )}
+                  {member.name}
+                </button>
+              )
+            })}
+          </div>
+        )}
+      </fieldset>
 
       <div className="flex items-center gap-3">
         <Switch

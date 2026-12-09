@@ -7,6 +7,7 @@ const values = {
   start: '2026-12-01T10:00',
   end: '2026-12-01T11:00',
   isHighlighted: true,
+  memberIds: [1, 2],
 }
 
 describe('formToPayload', () => {
@@ -27,7 +28,7 @@ describe('formToPayload', () => {
     expect(payload).not.toHaveProperty('end_date_time')
   })
 
-  it('maps title, description, highlight and calendar_id', () => {
+  it('maps title, description, highlight, members and calendar_id', () => {
     expect(formToPayload(values, 7)).toEqual({
       calendar_id: 7,
       title: 'Dentist',
@@ -35,11 +36,12 @@ describe('formToPayload', () => {
       start_date_time: '2026-12-01 10:00:00',
       end_date_time: '2026-12-01 11:00:00',
       is_highlighted: true,
+      member_ids: [1, 2],
     })
   })
 
-  it('never sends member_ids (members come in a later item)', () => {
-    expect(formToPayload(values, 1)).not.toHaveProperty('member_ids')
+  it('sends an empty member_ids when no member is selected (it clears them on update)', () => {
+    expect(formToPayload({ ...values, memberIds: [] }, 1).member_ids).toEqual([])
   })
 })
 

@@ -35,6 +35,6 @@
   - Blue: `#7FA2DA`
   - Mint: `#B7DAD3`
   - Peach: `#F0CDBA`
-  - Purple: `#AB9CC7`
+  - Yellow: `#FDE68A`
 - **Strict Rule**: Do NOT use these pastel colors for text. Pastels are only for backgrounds of tags/events. Do not use default FullCalendar colors.
 - **Appointment color**: Use the color of the first member of the appointment. If it has no members, use a neutral light gray.

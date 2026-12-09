@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from 'react-router'
 import { ProtectedRoute } from '@/components/ProtectedRoute'
 import { CalendarProvider } from '@/context/CalendarContext'
+import { MembersProvider } from '@/context/MembersContext'
 import { CalendarPage } from '@/pages/CalendarPage'
 import { LandingPage } from '@/pages/LandingPage'
 import { LoginPage } from '@/pages/LoginPage'
@@ -15,7 +16,9 @@ function App() {
         element={
           <ProtectedRoute>
             <CalendarProvider>
-              <CalendarPage />
+              <MembersProvider>
+                <CalendarPage />
+              </MembersProvider>
             </CalendarProvider>
           </ProtectedRoute>
         }

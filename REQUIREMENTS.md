@@ -57,7 +57,7 @@ A Single Page Application (SPA) for a family calendar API. The app allows users 
 ## 5. Visual Identity (Soft UI)
 - **Background**: Soft mesh gradient inspired by the provided reference image (cream, pale lavender, soft peach).
 - **Cards/Modals**: Pure white with very soft shadows (`shadow-sm` or `shadow-md`), high border radius (`rounded-xl` or `rounded-2xl`).
-- **Calendar & Member Colors**: Use ONLY these pastel hex codes: `#E39AA8` (Pink), `#A7AADD` (Lavender), `#7FA2DA` (Blue), `#B7DAD3` (Mint), `#F0CDBA` (Peach), `#AB9CC7` (Purple).
+- **Calendar & Member Colors**: Use ONLY these pastel hex codes: `#E39AA8` (Pink), `#A7AADD` (Lavender), `#7FA2DA` (Blue), `#B7DAD3` (Mint), `#F0CDBA` (Peach), `#FDE68A` (Yellow).
 - **Text**: Dark gray/black for high readability.
 - **Typography**:
     - Headers/Greetings: Serif font (e.g., Playfair Display or Lora).
