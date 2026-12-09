@@ -159,8 +159,16 @@
     background: transparent;
 }
 .mini-calendar .fc .fc-daygrid-day-frame {
+    height: 1.75rem;
     min-height: 0;
     cursor: pointer;
+}
+.mini-calendar .fc .fc-daygrid-day-events {
+    min-height: 0;
+    margin: 0;
+}
+.mini-calendar .fc .fc-col-header-cell-cushion {
+    padding: 0.15rem 0;
 }
 .mini-calendar .fc .fc-daygrid-day-number {
     padding: 0.25rem;
