@@ -12,9 +12,10 @@ interface DateRange {
 export async function getAppointments(
   calendarId: number,
   range: DateRange,
+  memberId?: number,
 ): Promise<Appointment[]> {
   const { data } = await api.get<Appointment[]>('/appointments', {
-    params: { calendar_id: calendarId, ...toApiRange(range) },
+    params: { calendar_id: calendarId, ...toApiRange(range), member_id: memberId },
   })
   return data
 }
@@ -23,9 +24,10 @@ export async function getAppointments(
 export async function getAppointmentsFrom(
   calendarId: number,
   fromDay: string,
+  memberId?: number,
 ): Promise<Appointment[]> {
   const { data } = await api.get<Appointment[]>('/appointments', {
-    params: { calendar_id: calendarId, start: fromDay },
+    params: { calendar_id: calendarId, start: fromDay, member_id: memberId },
   })
   return data
 }

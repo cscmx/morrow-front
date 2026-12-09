@@ -3,23 +3,36 @@ import type FullCalendar from '@fullcalendar/react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+import { AGENDA_VIEW } from '@/lib/agenda'
+import { Switch } from '@/components/ui/switch'
 
 const VIEWS = [
   { type: 'timeGridDay', label: 'Day' },
   { type: 'timeGridWeek', label: 'Week' },
   { type: 'dayGridMonth', label: 'Month' },
-  { type: 'listWeek', label: 'List' },
+  { type: AGENDA_VIEW, label: 'List' },
 ]
 
 interface CalendarTopbarProps {
   calendarRef: RefObject<FullCalendar | null>
   view: CalendarView
+  highlightsOnly: boolean
+  onHighlightsOnlyChange: (value: boolean) => void
   onNewAppointment: () => void
 }
 
-// View toggles, date range title with navigation, and the new appointment button.
-export function CalendarTopbar({ calendarRef, view, onNewAppointment }: CalendarTopbarProps) {
+// View toggles, date range title with navigation, highlights toggle and the new appointment button.
+export function CalendarTopbar({
+  calendarRef,
+  view,
+  highlightsOnly,
+  onHighlightsOnlyChange,
+  onNewAppointment,
+}: CalendarTopbarProps) {
   const api = () => calendarRef.current?.getApi()
+  // The agenda has a fixed range, so there is nothing to navigate.
+  const isAgenda = view.type === AGENDA_VIEW
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm">
@@ -38,16 +51,35 @@ export function CalendarTopbar({ calendarRef, view, onNewAppointment }: Calendar
       </div>
 
       <div className="flex items-center gap-2">
-        <Button size="icon" variant="ghost" aria-label="Previous" onClick={() => api()?.prev()}>
-          <ChevronLeft />
-        </Button>
-        <h2 className="min-w-48 text-center text-xl text-gray-900">{view.title}</h2>
-        <Button size="icon" variant="ghost" aria-label="Next" onClick={() => api()?.next()}>
-          <ChevronRight />
-        </Button>
-        <Button size="sm" variant="outline" onClick={() => api()?.today()}>
-          Today
-        </Button>
+        {!isAgenda && (
+          <Button size="icon" variant="ghost" aria-label="Previous" onClick={() => api()?.prev()}>
+            <ChevronLeft />
+          </Button>
+        )}
+        <h2 className="min-w-48 text-center text-xl text-gray-900">
+          {isAgenda ? 'Upcoming' : view.title}
+        </h2>
+        {!isAgenda && (
+          <Button size="icon" variant="ghost" aria-label="Next" onClick={() => api()?.next()}>
+            <ChevronRight />
+          </Button>
+        )}
+        {!isAgenda && (
+          <Button size="sm" variant="outline" onClick={() => api()?.today()}>
+            Today
+          </Button>
+        )}
+      </div>
+
+      <div className="flex items-center gap-2">
+        <Switch
+          id="highlights-only"
+          checked={highlightsOnly}
+          onCheckedChange={onHighlightsOnlyChange}
+        />
+        <Label htmlFor="highlights-only" className="text-sm text-gray-900">
+          Highlights only
+        </Label>
       </div>
 
       <Button className="rounded-xl" onClick={onNewAppointment}>

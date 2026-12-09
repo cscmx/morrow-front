@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
+import { filterAppointments } from '@/lib/filters'
 import { getUpcoming } from '@/lib/upcoming'
 import { getAppointmentsFrom } from '@/services/appointments'
 import type { Appointment } from '@/types'
@@ -24,6 +25,10 @@ interface UpcomingAppointmentsProps {
   onSelect: (appointment: Appointment) => void
   // Increase it to refetch after a change.
   refreshKey: number
+  // Same filters as the calendar.
+  memberId?: number
+  noMembers: boolean
+  highlightsOnly: boolean
 }
 
 // The next appointments from today (local date), title and time only.
@@ -31,6 +36,9 @@ export function UpcomingAppointments({
   calendarId,
   onSelect,
   refreshKey,
+  memberId,
+  noMembers,
+  highlightsOnly,
 }: UpcomingAppointmentsProps) {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [error, setError] = useState(false)
@@ -38,11 +46,13 @@ export function UpcomingAppointments({
   useEffect(() => {
     let cancelled = false
     const now = formatFormDate(new Date())
-    getAppointmentsFrom(calendarId, now.slice(0, 10))
+    getAppointmentsFrom(calendarId, now.slice(0, 10), memberId)
       .then((result) => {
         if (cancelled) return
         setError(false)
-        setAppointments(getUpcoming(result, now, MAX_ITEMS))
+        // Filter first, so the limit of 5 counts only the appointments that match.
+        const filtered = filterAppointments(result, { noMembers, highlightsOnly })
+        setAppointments(getUpcoming(filtered, now, MAX_ITEMS))
       })
       .catch(() => {
         if (!cancelled) setError(true)
@@ -50,7 +60,7 @@ export function UpcomingAppointments({
     return () => {
       cancelled = true
     }
-  }, [calendarId, refreshKey])
+  }, [calendarId, refreshKey, memberId, noMembers, highlightsOnly])
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">

@@ -15,3 +15,5 @@ Never edit or create files with sed, python or cat/heredoc. Always use Edit/Writ
 Before each command or edit, explain in one short line what it does and why.
 Never merge branches. I merge them into dev myself.
 Lint with npm run lint (oxlint). Never run eslint.
+Never chain checks (tsc, lint, tests) with git commit in one command.
+Run checks first, show results, then commit separately. Add files by name, never -A or -a.

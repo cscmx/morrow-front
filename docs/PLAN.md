@@ -30,8 +30,10 @@ the appointment form. No new libs.
 8. **feat: desktop layout complete.** ✅ DONE. Logo, live clock, mini-calendar,
 upcoming list, topbar (view toggles, date range title, "+ New Appointment").
 Mini-calendar is a small FullCalendar daygrid. No new libs.
-9. **feat: filters.** By member (API `member_id`), "No members" (frontend),
-"Highlights only" (frontend). No new libs.
+9. **feat: filters.** ✅ DONE. By member (API `member_id`, single select), "No members"
+(frontend, exclusive chip), "Highlights only" (frontend). Upcoming follows the filters.
+List view is an agenda: from today for 12 months, no prev/next, title "Upcoming".
+No new libs.
 10. **feat: responsive mobile.** Hamburger drawer (shadcn Sheet), compact
 clock, FAB, bottom-left Settings, bottom sheet for views and filters,
 appointment form as bottom sheet. No new libs.
@@ -44,3 +46,7 @@ Optional: "+ New member" chip in the appointment form that opens MemberFormDialo
 and selects the new member after saving.
 Optional (API): include appointments that start before the range and end inside it
 (index filters by start_date_time >= start).
+
+## Future (after the course)
+
+- Keyword search (title/description), like iOS; needs a q param in the API.

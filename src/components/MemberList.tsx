@@ -4,6 +4,7 @@ import { DeleteMemberDialog } from '@/components/DeleteMemberDialog'
 import { MemberFormDialog } from '@/components/MemberFormDialog'
 import { Button } from '@/components/ui/button'
 import { useMembers } from '@/context/MembersContext'
+import { cn } from '@/lib/utils'
 import { MEMBER_COLORS } from '@/lib/members'
 import type { MemberFormValues } from '@/lib/members'
 import type { Member } from '@/types'
@@ -14,14 +15,18 @@ interface Editor {
   memberId?: number
 }
 
+// Single selection: a member id, "none" (appointments without members) or null (no filter).
+export type MemberFilter = number | 'none' | null
+
 interface MemberListProps {
+  filter: MemberFilter
+  onFilterChange: (filter: MemberFilter) => void
   // Called after a member was saved or deleted, so the calendar can refetch
   // (event colors come from the members inside each appointment).
   onChanged?: () => void
 }
 
-// Moves to the sidebar in the desktop layout feature.
-export function MemberList({ onChanged }: MemberListProps) {
+export function MemberList({ filter, onFilterChange, onChanged }: MemberListProps) {
   const { members, loading, error } = useMembers()
   const [editor, setEditor] = useState<Editor | null>(null)
   const [deleting, setDeleting] = useState<Member | null>(null)
@@ -67,20 +72,45 @@ export function MemberList({ onChanged }: MemberListProps) {
         <p className="text-sm text-gray-700">No members yet.</p>
       )}
 
+      <button
+        type="button"
+        aria-pressed={filter === 'none'}
+        onClick={() => onFilterChange(filter === 'none' ? null : 'none')}
+        className={cn(
+          'self-start rounded-full border border-gray-200 px-3 py-1 text-xs text-gray-900 hover:bg-gray-100',
+          filter === 'none' && 'border-gray-900 bg-gray-100',
+        )}
+      >
+        No members
+      </button>
+
       <ul className="flex flex-col gap-1">
         {members.map((member) => (
-          <li key={member.id} className="flex items-center gap-3 rounded-xl px-2 py-1.5">
-            <span
-              aria-hidden="true"
-              className="size-3 shrink-0 rounded-full"
-              style={{ backgroundColor: member.color }}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm text-gray-900">{member.name}</p>
-              {member.category && (
-                <p className="truncate text-xs text-gray-600">{member.category}</p>
-              )}
-            </div>
+          <li
+            key={member.id}
+            className={cn(
+              'flex items-center gap-1 rounded-xl px-1',
+              filter === member.id && 'bg-gray-100 ring-1 ring-gray-900',
+            )}
+          >
+            <button
+              type="button"
+              aria-pressed={filter === member.id}
+              onClick={() => onFilterChange(filter === member.id ? null : member.id)}
+              className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-gray-100"
+            >
+              <span
+                aria-hidden="true"
+                className="size-3 shrink-0 rounded-full"
+                style={{ backgroundColor: member.color }}
+              />
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-sm text-gray-900">{member.name}</span>
+                {member.category && (
+                  <span className="block truncate text-xs text-gray-600">{member.category}</span>
+                )}
+              </span>
+            </button>
             <Button
               type="button"
               variant="ghost"
@@ -121,7 +151,11 @@ export function MemberList({ onChanged }: MemberListProps) {
           onOpenChange={(open) => !open && setDeleting(null)}
           memberId={deleting.id}
           memberName={deleting.name}
-          onDeleted={onChanged}
+          onDeleted={() => {
+            // A deleted member cannot stay selected as the filter.
+            if (filter === deleting.id) onFilterChange(null)
+            onChanged?.()
+          }}
         />
       )}
     </section>

@@ -7,6 +7,7 @@ import { CalendarTopbar } from '@/components/CalendarTopbar'
 import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
 import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
+import type { MemberFilter } from '@/components/MemberList'
 import { MiniCalendar } from '@/components/MiniCalendar'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { UpcomingAppointments } from '@/components/UpcomingAppointments'
@@ -35,6 +36,19 @@ export function CalendarPage() {
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   // Current view and range title, reported by the calendar for the topbar.
   const [view, setView] = useState<CalendarView>({ type: 'dayGridMonth', title: '' })
+
+  // Filters: one member, or "none", or nothing; plus the highlights toggle.
+  const [memberFilter, setMemberFilter] = useState<MemberFilter>(null)
+  const [highlightsOnly, setHighlightsOnly] = useState(false)
+  const memberId = typeof memberFilter === 'number' ? memberFilter : undefined
+  const noMembers = memberFilter === 'none'
+
+  // Keeps the same object when nothing changed, so datesSet cannot cause a render loop.
+  function handleViewChange(next: CalendarView) {
+    setView((current) =>
+      current.type === next.type && current.title === next.title ? current : next,
+    )
+  }
 
   const refresh = () => setRefreshKey((key) => key + 1)
 
@@ -98,11 +112,18 @@ export function CalendarPage() {
                 }}
               />
               <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-                <MemberList onChanged={refresh} />
+                <MemberList
+                  filter={memberFilter}
+                  onFilterChange={setMemberFilter}
+                  onChanged={refresh}
+                />
                 <UpcomingAppointments
                   calendarId={calendar.id}
                   onSelect={openEdit}
                   refreshKey={refreshKey}
+                  memberId={memberId}
+                  noMembers={noMembers}
+                  highlightsOnly={highlightsOnly}
                 />
               </div>
               <SettingsMenu onLogout={() => void logout()} />
@@ -111,6 +132,8 @@ export function CalendarPage() {
               <CalendarTopbar
                 calendarRef={calendarRef}
                 view={view}
+                highlightsOnly={highlightsOnly}
+                onHighlightsOnlyChange={setHighlightsOnly}
                 onNewAppointment={() => {
                   // The calendar works in UTC wall time, so "today" is the local date as UTC midnight.
                   const today = formatFormDate(new Date()).slice(0, 10)
@@ -125,7 +148,10 @@ export function CalendarPage() {
                   refreshKey={refreshKey}
                   calendarRef={calendarRef}
                   selectedDate={selectedDate}
-                  onViewChange={setView}
+                  onViewChange={handleViewChange}
+                  memberId={memberId}
+                  noMembers={noMembers}
+                  highlightsOnly={highlightsOnly}
                 />
               </div>
             </div>
