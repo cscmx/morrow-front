@@ -14,7 +14,12 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useMembers } from '@/context/MembersContext'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
-import { getMemberCategories, memberFormToPayload, MEMBER_COLORS } from '@/lib/members'
+import {
+  getMemberCategories,
+  memberFormToPayload,
+  MEMBER_COLOR_NAMES,
+  MEMBER_COLORS,
+} from '@/lib/members'
 import type { MemberFormValues } from '@/lib/members'
 
 interface MemberFormDialogProps {
@@ -161,7 +166,7 @@ function MemberForm({ initialValues, memberId, onCancel, onSaved }: MemberFormPr
             <button
               key={color}
               type="button"
-              aria-label={color}
+              aria-label={MEMBER_COLOR_NAMES[color]}
               aria-pressed={values.color === color}
               onClick={() => update({ color })}
               className="flex size-9 items-center justify-center rounded-full text-gray-900 ring-offset-2 outline-none focus-visible:ring-2 focus-visible:ring-gray-900 aria-pressed:ring-2 aria-pressed:ring-gray-900"
