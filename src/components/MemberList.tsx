@@ -14,8 +14,14 @@ interface Editor {
   memberId?: number
 }
 
+interface MemberListProps {
+  // Called after a member was saved or deleted, so the calendar can refetch
+  // (event colors come from the members inside each appointment).
+  onChanged?: () => void
+}
+
 // Moves to the sidebar in the desktop layout feature.
-export function MemberList() {
+export function MemberList({ onChanged }: MemberListProps) {
   const { members, loading, error } = useMembers()
   const [editor, setEditor] = useState<Editor | null>(null)
   const [deleting, setDeleting] = useState<Member | null>(null)
@@ -105,6 +111,7 @@ export function MemberList() {
           onOpenChange={(open) => !open && setEditor(null)}
           initialValues={editor.initialValues}
           memberId={editor.memberId}
+          onSaved={onChanged}
         />
       )}
 
@@ -114,6 +121,7 @@ export function MemberList() {
           onOpenChange={(open) => !open && setDeleting(null)}
           memberId={deleting.id}
           memberName={deleting.name}
+          onDeleted={onChanged}
         />
       )}
     </section>

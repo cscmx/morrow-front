@@ -30,6 +30,8 @@ interface MemberFormDialogProps {
   initialValues: MemberFormValues
   // Set when editing: the member is updated instead of created.
   memberId?: number
+  // Called after the member was saved.
+  onSaved?: () => void
 }
 
 export function MemberFormDialog({
@@ -37,6 +39,7 @@ export function MemberFormDialog({
   onOpenChange,
   initialValues,
   memberId,
+  onSaved,
 }: MemberFormDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -54,7 +57,10 @@ export function MemberFormDialog({
           initialValues={initialValues}
           memberId={memberId}
           onCancel={() => onOpenChange(false)}
-          onSaved={() => onOpenChange(false)}
+          onSaved={() => {
+            onOpenChange(false)
+            onSaved?.()
+          }}
         />
       </DialogContent>
     </Dialog>

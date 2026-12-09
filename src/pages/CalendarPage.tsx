@@ -72,7 +72,7 @@ export function CalendarPage() {
           <h1 className="font-heading text-3xl text-gray-900">Hello, {user?.name}</h1>
           <div className="flex min-h-0 flex-1 gap-4">
             <aside className="w-64 shrink-0 overflow-y-auto">
-              <MemberList />
+              <MemberList onChanged={refresh} />
             </aside>
             <div className="min-h-0 min-w-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
               <AppointmentCalendar

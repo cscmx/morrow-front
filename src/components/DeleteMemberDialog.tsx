@@ -16,6 +16,8 @@ interface DeleteMemberDialogProps {
   onOpenChange: (open: boolean) => void
   memberId: number
   memberName: string
+  // Called after the member was deleted (not on a 409).
+  onDeleted?: () => void
 }
 
 const CONFLICT_MESSAGE =
@@ -26,6 +28,7 @@ export function DeleteMemberDialog({
   onOpenChange,
   memberId,
   memberName,
+  onDeleted,
 }: DeleteMemberDialogProps) {
   const { removeMember } = useMembers()
   const [error, setError] = useState<string | null>(null)
@@ -39,6 +42,7 @@ export function DeleteMemberDialog({
     try {
       await removeMember(memberId)
       onOpenChange(false)
+      onDeleted?.()
     } catch (err) {
       if (isConflictError(err)) setConflict(true)
       else setError(getApiErrorMessage(err))
