@@ -7,6 +7,7 @@ import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
 import { MiniCalendar } from '@/components/MiniCalendar'
 import { SettingsMenu } from '@/components/SettingsMenu'
+import { UpcomingAppointments } from '@/components/UpcomingAppointments'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
@@ -92,8 +93,13 @@ export function CalendarPage() {
                   calendarRef.current?.getApi().gotoDate(date)
                 }}
               />
-              <div className="min-h-0 flex-1 overflow-y-auto">
+              <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
                 <MemberList onChanged={refresh} />
+                <UpcomingAppointments
+                  calendarId={calendar.id}
+                  onSelect={openEdit}
+                  refreshKey={refreshKey}
+                />
               </div>
               <SettingsMenu onLogout={() => void logout()} />
             </aside>
