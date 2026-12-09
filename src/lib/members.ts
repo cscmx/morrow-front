@@ -1,7 +1,7 @@
 import type { Member } from '../types'
 
 // The only colors a member can have (pink, lavender, blue, mint, peach, purple).
-export const MEMBER_COLORS = ['#E39AA8', '#A7AADD', '#7FA2DA', '#B7DAD3', '#F0CDBA', '#AB9CC7'] as const
+export const MEMBER_COLORS = ['#E39AA8', '#A7AADD', '#7FA2DA', '#B7DAD3', '#F0CDBA', '#FDE68A'] as const
 
 // Accessible names for the swatches.
 export const MEMBER_COLOR_NAMES: Record<(typeof MEMBER_COLORS)[number], string> = {
@@ -10,7 +10,7 @@ export const MEMBER_COLOR_NAMES: Record<(typeof MEMBER_COLORS)[number], string> 
   '#7FA2DA': 'Blue',
   '#B7DAD3': 'Mint',
   '#F0CDBA': 'Peach',
-  '#AB9CC7': 'Purple',
+  '#FDE68A': 'Yellow',
 }
 
 export interface MemberFormValues {

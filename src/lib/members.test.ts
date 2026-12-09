@@ -43,6 +43,17 @@ describe('getMemberCategories', () => {
   })
 })
 
+describe('palette', () => {
+  it('offers pastel yellow and no longer offers the old purple', () => {
+    expect(MEMBER_COLORS).toContain('#FDE68A')
+    expect(MEMBER_COLORS).not.toContain('#AB9CC7')
+  })
+
+  it('keeps six colors', () => {
+    expect(MEMBER_COLORS).toHaveLength(6)
+  })
+})
+
 describe('getTodayInputDate', () => {
   it('returns the local date as YYYY-MM-DD', () => {
     expect(getTodayInputDate(new Date(2026, 11, 9, 10, 30))).toBe('2026-12-09')
