@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
-import { Menu } from 'lucide-react'
+import { Menu, Plus } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
@@ -101,6 +101,13 @@ export function CalendarPage() {
     else openCreate(date, allDay)
   }
 
+  // Mobile FAB: create on the selected day, or today. The calendar works in UTC wall time,
+  // so the day is passed as UTC midnight, like the desktop "+ New Appointment" button.
+  function createOnSelectedDay() {
+    const day = selectedDate ?? formatFormDate(new Date()).slice(0, 10)
+    openCreate(new Date(`${day}T00:00:00Z`), true)
+  }
+
   function openEdit(appointment: Appointment) {
     setEditor({
       appointment,
@@ -166,7 +173,7 @@ export function CalendarPage() {
   )
 
   return (
-    <main className="flex min-h-dvh flex-col gap-3 p-3 xl:h-dvh xl:min-h-0 xl:gap-4 xl:p-6">
+    <main className="flex min-h-dvh flex-col gap-3 p-3 pb-24 xl:h-dvh xl:min-h-0 xl:gap-4 xl:p-6">
       <header className="flex items-center justify-between gap-2">
         {isMobile && calendar ? (
           <>
@@ -273,6 +280,18 @@ export function CalendarPage() {
               )}
             </div>
           </div>
+
+          {isMobile && (
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label="New appointment"
+              className="fixed right-4 bottom-4 z-40 size-13 rounded-full border border-white/60 bg-[#D9CCEE] text-gray-900 shadow-[-4px_-4px_10px_rgba(255,255,255,0.9),8px_8px_18px_rgba(167,170,221,0.55)] hover:bg-[#D1C2EA]"
+              onClick={createOnSelectedDay}
+            >
+              <Plus className="size-6" />
+            </Button>
+          )}
 
           {editor && (
             <AppointmentFormDialog
