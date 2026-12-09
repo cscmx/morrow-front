@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
+import { getUpcoming } from '@/lib/upcoming'
 import { getAppointmentsFrom } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -36,12 +37,12 @@ export function UpcomingAppointments({
 
   useEffect(() => {
     let cancelled = false
-    const today = formatFormDate(new Date()).slice(0, 10)
-    getAppointmentsFrom(calendarId, today)
+    const now = formatFormDate(new Date())
+    getAppointmentsFrom(calendarId, now.slice(0, 10))
       .then((result) => {
         if (cancelled) return
         setError(false)
-        setAppointments(result.slice(0, MAX_ITEMS))
+        setAppointments(getUpcoming(result, now, MAX_ITEMS))
       })
       .catch(() => {
         if (!cancelled) setError(true)
