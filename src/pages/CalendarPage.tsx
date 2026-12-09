@@ -43,6 +43,13 @@ export function CalendarPage() {
   const memberId = typeof memberFilter === 'number' ? memberFilter : undefined
   const noMembers = memberFilter === 'none'
 
+  // Keeps the same object when nothing changed, so datesSet cannot cause a render loop.
+  function handleViewChange(next: CalendarView) {
+    setView((current) =>
+      current.type === next.type && current.title === next.title ? current : next,
+    )
+  }
+
   const refresh = () => setRefreshKey((key) => key + 1)
 
   function openCreate(date: Date, allDay: boolean) {
@@ -141,7 +148,7 @@ export function CalendarPage() {
                   refreshKey={refreshKey}
                   calendarRef={calendarRef}
                   selectedDate={selectedDate}
-                  onViewChange={setView}
+                  onViewChange={handleViewChange}
                   memberId={memberId}
                   noMembers={noMembers}
                   highlightsOnly={highlightsOnly}

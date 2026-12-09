@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import type { EventClickArg, EventSourceFunc } from '@fullcalendar/core'
+import type { EventClickArg, EventContentArg, EventSourceFunc } from '@fullcalendar/core'
 import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
@@ -15,6 +15,13 @@ import type { Appointment } from '@/types'
 
 const NEUTRAL_COLOR = '#E5E7EB'
 const TEXT_COLOR = '#1F2937'
+
+// Defined once: a new function on every render makes FullCalendar rebuild the view,
+// which fires datesSet again and loops. It ignores the navigated date on purpose.
+const agendaVisibleRange = () => getAgendaRange()
+
+// Also stable, for the same reason.
+const calendarNow = () => formatFormDate(new Date())
 
 // The appointment takes the color of its first member, or neutral gray without members.
 export function getAppointmentColor(appointment: Appointment): string {
@@ -123,6 +130,26 @@ export function AppointmentCalendar({
     [calendarId, memberId, noMembers, highlightsOnly],
   )
 
+  // Memoized: it only changes when a row is expanded, never on a view change.
+  const views = useMemo(
+    () => ({
+      [AGENDA_VIEW]: {
+        type: 'list',
+        visibleRange: agendaVisibleRange,
+        eventContent: (arg: EventContentArg) => {
+          const appointment = arg.event.extendedProps.appointment as Appointment
+          return (
+            <ListEventContent
+              appointment={appointment}
+              expanded={expandedIds.has(appointment.id)}
+            />
+          )
+        },
+      },
+    }),
+    [expandedIds],
+  )
+
   return (
     <div className="flex h-full flex-col">
       {error && (
@@ -135,7 +162,7 @@ export function AppointmentCalendar({
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         timeZone="UTC"
-        now={() => formatFormDate(new Date())}
+        now={calendarNow}
         dayCellClassNames={selectedDayClass}
         dayHeaderClassNames={selectedDayClass}
         headerToolbar={false}
@@ -148,21 +175,7 @@ export function AppointmentCalendar({
           const { description } = info.event.extendedProps.appointment as Appointment
           if (info.view.type !== AGENDA_VIEW && description) info.el.title = description
         }}
-        views={{
-          [AGENDA_VIEW]: {
-            type: 'list',
-            visibleRange: () => getAgendaRange(),
-            eventContent: (arg) => {
-              const appointment = arg.event.extendedProps.appointment as Appointment
-              return (
-                <ListEventContent
-                  appointment={appointment}
-                  expanded={expandedIds.has(appointment.id)}
-                />
-              )
-            },
-          },
-        }}
+        views={views}
         height="100%"
         nowIndicator
         eventDisplay="block"
