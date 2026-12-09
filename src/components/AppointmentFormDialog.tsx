@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Check } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -15,7 +15,7 @@ import { Label } from '@/components/ui/label'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useMembers } from '@/context/MembersContext'
-import { formToPayload } from '@/lib/appointmentForm'
+import { addMinutes, formToPayload } from '@/lib/appointmentForm'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
 import { createAppointment, updateAppointment } from '@/services/appointments'
@@ -34,6 +34,19 @@ interface AppointmentFormDialogProps {
 }
 
 const OVERLAP_MESSAGE = 'This time overlaps with existing appointments. Do you want to continue?'
+
+// Same default duration as the API.
+const DEFAULT_DURATION_MINUTES = 30
+
+// End proposed for a start. Empty when the start is empty or still being typed
+// (datetime-local gives "" or an unusual year while the user types).
+function suggestEnd(start: string): string {
+  try {
+    return addMinutes(start, DEFAULT_DURATION_MINUTES)
+  } catch {
+    return ''
+  }
+}
 
 export function AppointmentFormDialog({
   open,
@@ -90,7 +103,14 @@ function AppointmentForm({
   onDelete,
 }: AppointmentFormProps) {
   const { members } = useMembers()
-  const [values, setValues] = useState<AppointmentFormValues>(initialValues)
+  // A new form opens with the end already proposed from the start.
+  const [values, setValues] = useState<AppointmentFormValues>(() =>
+    appointmentId === undefined && !initialValues.end
+      ? { ...initialValues, end: suggestEnd(initialValues.start) }
+      : initialValues,
+  )
+  // Once the user edits the end (or the appointment already has one), the start stops moving it.
+  const endEdited = useRef(Boolean(initialValues.end))
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [overlapWarning, setOverlapWarning] = useState(false)
@@ -100,6 +120,15 @@ function AppointmentForm({
   function update(changes: Partial<AppointmentFormValues>) {
     setValues((current) => ({ ...current, ...changes }))
     setOverlapWarning(false)
+  }
+
+  function changeStart(start: string) {
+    update(endEdited.current ? { start } : { start, end: suggestEnd(start) })
+  }
+
+  function changeEnd(end: string) {
+    endEdited.current = true
+    update({ end })
   }
 
   function toggleMember(id: number) {
@@ -198,7 +227,7 @@ function AppointmentForm({
             id="appointment-start"
             type="datetime-local"
             value={values.start}
-            onChange={(e) => update({ start: e.target.value })}
+            onChange={(e) => changeStart(e.target.value)}
             aria-invalid={Boolean(fieldErrors.start_date_time)}
             required
           />
@@ -214,7 +243,7 @@ function AppointmentForm({
             type="datetime-local"
             min={values.start}
             value={values.end}
-            onChange={(e) => update({ end: e.target.value })}
+            onChange={(e) => changeEnd(e.target.value)}
             aria-invalid={Boolean(fieldErrors.end_date_time)}
           />
           {fieldErrors.end_date_time && (
