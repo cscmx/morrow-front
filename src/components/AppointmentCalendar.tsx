@@ -5,7 +5,8 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
 import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
-import type { EventSourceFunc } from '@fullcalendar/core'
+import type { EventClickArg, EventSourceFunc } from '@fullcalendar/core'
+import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
@@ -49,6 +50,29 @@ export function AppointmentCalendar({
   onViewChange,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
+  // List view rows that are expanded (by appointment id).
+  const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
+
+  function toggleExpanded(id: number) {
+    setExpandedIds((current) => {
+      const next = new Set(current)
+      if (!next.delete(id)) next.add(id)
+      return next
+    })
+  }
+
+  // List view: the edit button opens the editor, any other click toggles the row.
+  // Other views: a click opens the editor.
+  function handleEventClick(info: EventClickArg) {
+    const appointment = info.event.extendedProps.appointment as Appointment
+    if (info.view.type !== 'listWeek') return onEventClick(appointment)
+
+    const target = info.jsEvent.target
+    if (target instanceof Element && target.closest('[data-edit-appointment]')) {
+      return onEventClick(appointment)
+    }
+    toggleExpanded(appointment.id)
+  }
 
   // Adds the highlight class to the selected day (day cells, week headers, list headers).
   const selectedDayClass = (arg: { date: Date }): string[] =>
@@ -109,7 +133,20 @@ export function AppointmentCalendar({
         datesSet={(info) => onViewChange({ type: info.view.type, title: info.view.title })}
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
-        eventClick={(info) => onEventClick(info.event.extendedProps.appointment as Appointment)}
+        eventClick={handleEventClick}
+        views={{
+          listWeek: {
+            eventContent: (arg) => {
+              const appointment = arg.event.extendedProps.appointment as Appointment
+              return (
+                <ListEventContent
+                  appointment={appointment}
+                  expanded={expandedIds.has(appointment.id)}
+                />
+              )
+            },
+          },
+        }}
         height="100%"
         nowIndicator
         eventDisplay="block"
