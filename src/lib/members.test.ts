@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
   getMemberCategories,
+  getMinBirthInputDate,
   getTodayInputDate,
   isFutureDate,
+  isTooOldDate,
   memberFormToPayload,
   MEMBER_COLORS,
 } from './members'
@@ -83,6 +85,45 @@ describe('isFutureDate', () => {
 
   it('is false when the date is empty', () => {
     expect(isFutureDate('', now)).toBe(false)
+  })
+})
+
+describe('getMinBirthInputDate', () => {
+  it('is today minus 120 years as a local YYYY-MM-DD', () => {
+    expect(getMinBirthInputDate(new Date(2026, 11, 9, 10, 30))).toBe('1906-12-09')
+  })
+
+  it('does not shift the day near midnight', () => {
+    expect(getMinBirthInputDate(new Date(2026, 0, 1, 0, 5))).toBe('1906-01-01')
+    expect(getMinBirthInputDate(new Date(2026, 11, 31, 23, 55))).toBe('1906-12-31')
+  })
+
+  it('uses Feb 28 when 120 years ago has no Feb 29', () => {
+    // 1900 was not a leap year.
+    expect(getMinBirthInputDate(new Date(2020, 1, 29))).toBe('1900-02-28')
+    // 1904 was.
+    expect(getMinBirthInputDate(new Date(2024, 1, 29))).toBe('1904-02-29')
+  })
+})
+
+describe('isTooOldDate', () => {
+  const now = new Date(2026, 11, 9, 10, 30)
+
+  it('is true for a day before the minimum', () => {
+    expect(isTooOldDate('1906-12-08', now)).toBe(true)
+    expect(isTooOldDate('1850-01-01', now)).toBe(true)
+  })
+
+  it('is false for the minimum day itself', () => {
+    expect(isTooOldDate('1906-12-09', now)).toBe(false)
+  })
+
+  it('is false for a recent date', () => {
+    expect(isTooOldDate('2015-04-20', now)).toBe(false)
+  })
+
+  it('is false when the date is empty', () => {
+    expect(isTooOldDate('', now)).toBe(false)
   })
 })
 
