@@ -134,6 +134,11 @@ export function AppointmentCalendar({
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
         eventClick={handleEventClick}
+        eventDidMount={(info) => {
+          // Native tooltip with the description (List rows expand to show it instead).
+          const { description } = info.event.extendedProps.appointment as Appointment
+          if (info.view.type !== 'listWeek' && description) info.el.title = description
+        }}
         views={{
           listWeek: {
             eventContent: (arg) => {
