@@ -42,6 +42,9 @@ final visual pass, README with run instructions. Review event and UI colors.
 Improve list view format.
 Optional: API appointments_count on members, to warn before delete instead of after.
 Optional: details popover on event click (view before edit).
+Optional: swipe to change month on mobile.
+Optional: All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
+FullCalendar allDay. All-day events don't count as overlaps.
 Optional: "+ New member" chip in the appointment form that opens MemberFormDialog
 and selects the new member after saving.
 Optional (API): include appointments that start before the range and end inside it
