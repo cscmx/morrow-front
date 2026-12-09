@@ -7,6 +7,7 @@ export interface AppointmentFormValues {
   start: string
   end: string
   isHighlighted: boolean
+  memberIds: number[]
 }
 
 export interface AppointmentPayload {
@@ -16,6 +17,7 @@ export interface AppointmentPayload {
   start_date_time: string
   end_date_time?: string
   is_highlighted: boolean
+  member_ids: number[]
 }
 
 // "YYYY-MM-DDTHH:mm" -> "YYYY-MM-DD HH:mm:00". String only, never through
@@ -44,7 +46,8 @@ export function getDefaultStart(clicked: Date, allDay: boolean, now: Date = new 
   return toInputDateTime(formatFormDate(next))
 }
 
-// member_ids is never sent here: on update, omitting it keeps the members.
+// member_ids is always sent, even empty: on update the list replaces the current
+// members, so an empty list is how all of them are removed.
 export function formToPayload(values: AppointmentFormValues, calendarId: number): AppointmentPayload {
   const payload: AppointmentPayload = {
     calendar_id: calendarId,
@@ -52,6 +55,7 @@ export function formToPayload(values: AppointmentFormValues, calendarId: number)
     description: values.description,
     start_date_time: toApiDateTime(values.start),
     is_highlighted: values.isHighlighted,
+    member_ids: values.memberIds,
   }
   if (values.end) {
     payload.end_date_time = toApiDateTime(values.end)
