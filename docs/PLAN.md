@@ -24,7 +24,7 @@ daygrid, timegrid, list, interaction.
 6. **feat: appointments create/edit/delete (desktop).** ✅ DONE. Modal form,
 click-date and click-event, delete confirmation, **overlap check with warning
 (tested)**. Uses shadcn dialog, switch, textarea (select comes in item 7).
-7. **feat: members CRUD.** Sidebar member list with color dots, form (name,
+7. **feat: members CRUD.** ✅ DONE. Sidebar member list with color dots, form (name,
 DOB, category datalist, color swatches), 409 modal, members multi-select in
 the appointment form. No new libs.
 8. **feat: desktop layout complete.** Logo, live clock, mini-calendar,
