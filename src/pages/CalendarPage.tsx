@@ -1,11 +1,10 @@
 import { useState } from 'react'
-import { LogOut, Settings } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
 import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
+import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
-import { Button } from '@/components/ui/button'
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
+import { SettingsMenu } from '@/components/SettingsMenu'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
@@ -62,17 +61,26 @@ export function CalendarPage() {
   }
 
   return (
-    <main className="relative flex h-screen flex-col gap-4 p-6 pb-24">
+    <main className="flex h-screen flex-col gap-4 p-6">
+      <header className="flex items-center justify-between">
+        <div className="flex items-baseline gap-4">
+          <span className="text-3xl tracking-wide text-gray-900">MORROW</span>
+          {user && <span className="font-heading text-lg text-gray-700">Hello, {user.name}</span>}
+        </div>
+        <LiveClock />
+      </header>
       {loading && <p className="text-gray-700">Loading your calendar…</p>}
       {error && (
         <p className="text-gray-900">Something went wrong loading your calendar. Please reload.</p>
       )}
       {calendar && (
         <>
-          <h1 className="font-heading text-3xl text-gray-900">Hello, {user?.name}</h1>
           <div className="flex min-h-0 flex-1 gap-4">
-            <aside className="w-64 shrink-0 overflow-y-auto">
-              <MemberList onChanged={refresh} />
+            <aside className="flex w-64 shrink-0 flex-col gap-4">
+              <div className="min-h-0 flex-1 overflow-y-auto">
+                <MemberList onChanged={refresh} />
+              </div>
+              <SettingsMenu onLogout={() => void logout()} />
             </aside>
             <div className="min-h-0 min-w-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
               <AppointmentCalendar
@@ -110,26 +118,6 @@ export function CalendarPage() {
           )}
         </>
       )}
-
-      <div className="absolute bottom-6 left-6">
-        <Popover>
-          <PopoverTrigger asChild>
-            <Button variant="outline" size="icon" aria-label="Settings">
-              <Settings />
-            </Button>
-          </PopoverTrigger>
-          <PopoverContent side="top" align="start" className="w-44 rounded-xl bg-white p-1">
-            <Button
-              variant="ghost"
-              className="w-full justify-start text-gray-900"
-              onClick={() => void logout()}
-            >
-              <LogOut />
-              Log out
-            </Button>
-          </PopoverContent>
-        </Popover>
-      </div>
     </main>
   )
 }
