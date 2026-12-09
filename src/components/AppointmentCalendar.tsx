@@ -30,6 +30,13 @@ interface AppointmentCalendarProps {
   calendarRef: RefObject<FullCalendar | null>
   // Day picked in the mini-calendar, as "YYYY-MM-DD". It is highlighted in every view.
   selectedDate: string | null
+  // Called when the visible range or the view changes (for the topbar).
+  onViewChange: (view: CalendarView) => void
+}
+
+export interface CalendarView {
+  type: string
+  title: string
 }
 
 export function AppointmentCalendar({
@@ -39,6 +46,7 @@ export function AppointmentCalendar({
   refreshKey,
   calendarRef,
   selectedDate,
+  onViewChange,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
 
@@ -97,12 +105,8 @@ export function AppointmentCalendar({
         now={() => formatFormDate(new Date())}
         dayCellClassNames={selectedDayClass}
         dayHeaderClassNames={selectedDayClass}
-        headerToolbar={{
-          left: 'prev,next today',
-          center: 'title',
-          right: 'dayGridMonth,timeGridWeek,timeGridDay,listWeek',
-        }}
-        buttonText={{ today: 'Today', month: 'Month', week: 'Week', day: 'Day', list: 'List' }}
+        headerToolbar={false}
+        datesSet={(info) => onViewChange({ type: info.view.type, title: info.view.title })}
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
         eventClick={(info) => onEventClick(info.event.extendedProps.appointment as Appointment)}

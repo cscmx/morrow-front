@@ -1,7 +1,9 @@
 import { useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
+import type { CalendarView } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
+import { CalendarTopbar } from '@/components/CalendarTopbar'
 import { DeleteAppointmentDialog } from '@/components/DeleteAppointmentDialog'
 import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
@@ -11,7 +13,7 @@ import { UpcomingAppointments } from '@/components/UpcomingAppointments'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
-import { formatCalendarDate } from '@/lib/dates'
+import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import type { Appointment } from '@/types'
 
@@ -21,7 +23,7 @@ interface Editor {
   appointment?: Appointment
 }
 
-// Basic calendar: the sidebar and topbar are added in later features.
+// Desktop layout: header, sidebar, topbar and the calendar.
 export function CalendarPage() {
   const { user, logout } = useAuth()
   const { calendar, loading, error } = useCalendar()
@@ -31,6 +33,8 @@ export function CalendarPage() {
   const calendarRef = useRef<FullCalendar>(null)
   // Day picked in the mini-calendar ("YYYY-MM-DD"), highlighted in the main calendar.
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
+  // Current view and range title, reported by the calendar for the topbar.
+  const [view, setView] = useState<CalendarView>({ type: 'dayGridMonth', title: '' })
 
   const refresh = () => setRefreshKey((key) => key + 1)
 
@@ -103,15 +107,27 @@ export function CalendarPage() {
               </div>
               <SettingsMenu onLogout={() => void logout()} />
             </aside>
-            <div className="min-h-0 min-w-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
-              <AppointmentCalendar
-                calendarId={calendar.id}
-                onDateClick={openCreate}
-                onEventClick={openEdit}
-                refreshKey={refreshKey}
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
+              <CalendarTopbar
                 calendarRef={calendarRef}
-                selectedDate={selectedDate}
+                view={view}
+                onNewAppointment={() => {
+                  // The calendar works in UTC wall time, so "today" is the local date as UTC midnight.
+                  const today = formatFormDate(new Date()).slice(0, 10)
+                  openCreate(new Date(`${today}T00:00:00Z`), true)
+                }}
               />
+              <div className="min-h-0 flex-1 rounded-2xl bg-white p-4 shadow-sm">
+                <AppointmentCalendar
+                  calendarId={calendar.id}
+                  onDateClick={openCreate}
+                  onEventClick={openEdit}
+                  refreshKey={refreshKey}
+                  calendarRef={calendarRef}
+                  selectedDate={selectedDate}
+                  onViewChange={setView}
+                />
+              </div>
             </div>
           </div>
 
