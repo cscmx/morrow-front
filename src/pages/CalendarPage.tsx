@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
 import { Menu } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
@@ -10,6 +10,7 @@ import { LiveClock } from '@/components/LiveClock'
 import { MemberList } from '@/components/MemberList'
 import type { MemberFilter } from '@/components/MemberList'
 import { MiniCalendar } from '@/components/MiniCalendar'
+import { MobileCalendarNav } from '@/components/MobileCalendarNav'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { UpcomingAppointments } from '@/components/UpcomingAppointments'
 import { Button } from '@/components/ui/button'
@@ -62,6 +63,19 @@ export function CalendarPage() {
     setView((current) =>
       current.type === next.type && current.title === next.title ? current : next,
     )
+  }
+
+  // Mobile only has Month and List: leave Day and Week when the screen gets small.
+  useEffect(() => {
+    if (isMobile && (view.type === 'timeGridDay' || view.type === 'timeGridWeek')) {
+      calendarRef.current?.getApi().changeView('dayGridMonth')
+    }
+  }, [isMobile, view.type])
+
+  // Mobile "Today": select today and go to it.
+  function goToday() {
+    setSelectedDate(formatFormDate(new Date()).slice(0, 10))
+    calendarRef.current?.getApi().today()
   }
 
   const refresh = () => setRefreshKey((key) => key + 1)
@@ -145,9 +159,9 @@ export function CalendarPage() {
 
   return (
     <main className="flex h-dvh flex-col gap-3 p-3 lg:gap-4 lg:p-6">
-      <header className="flex items-center justify-between">
-        <div className="flex items-center gap-2 lg:items-baseline lg:gap-4">
-          {isMobile && calendar && (
+      <header className="flex items-center justify-between gap-2">
+        {isMobile && calendar ? (
+          <>
             <Button
               variant="ghost"
               size="icon"
@@ -157,16 +171,22 @@ export function CalendarPage() {
             >
               <Menu />
             </Button>
-          )}
-          <span className="text-2xl tracking-wide text-gray-900 lg:text-3xl">MORROW</span>
-          {user && (
-            <span className="hidden font-heading text-lg text-gray-700 lg:inline">
-              Hello, {user.name}
-            </span>
-          )}
-        </div>
-        {/* The phone already shows the time. */}
-        {!isMobile && <LiveClock />}
+            <MobileCalendarNav calendarRef={calendarRef} view={view} onToday={goToday} />
+          </>
+        ) : (
+          <>
+            <div className="flex items-baseline gap-4">
+              <span className="text-3xl tracking-wide text-gray-900">MORROW</span>
+              {user && (
+                <span className="hidden font-heading text-lg text-gray-700 lg:inline">
+                  Hello, {user.name}
+                </span>
+              )}
+            </div>
+            {/* The phone already shows the time. */}
+            {!isMobile && <LiveClock />}
+          </>
+        )}
       </header>
       {loading && <p className="text-gray-700">Loading your calendar…</p>}
       {error && (
