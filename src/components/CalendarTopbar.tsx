@@ -4,13 +4,14 @@ import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
+import { AGENDA_VIEW } from '@/lib/agenda'
 import { Switch } from '@/components/ui/switch'
 
 const VIEWS = [
   { type: 'timeGridDay', label: 'Day' },
   { type: 'timeGridWeek', label: 'Week' },
   { type: 'dayGridMonth', label: 'Month' },
-  { type: 'listWeek', label: 'List' },
+  { type: AGENDA_VIEW, label: 'List' },
 ]
 
 interface CalendarTopbarProps {

@@ -8,6 +8,7 @@ import interactionPlugin from '@fullcalendar/interaction'
 import type { EventClickArg, EventSourceFunc } from '@fullcalendar/core'
 import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
+import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
 import { filterAppointments } from '@/lib/filters'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
@@ -73,7 +74,7 @@ export function AppointmentCalendar({
   // Other views: a click opens the editor.
   function handleEventClick(info: EventClickArg) {
     const appointment = info.event.extendedProps.appointment as Appointment
-    if (info.view.type !== 'listWeek') return onEventClick(appointment)
+    if (info.view.type !== AGENDA_VIEW) return onEventClick(appointment)
 
     const target = info.jsEvent.target
     if (target instanceof Element && target.closest('[data-edit-appointment]')) {
@@ -145,10 +146,12 @@ export function AppointmentCalendar({
         eventDidMount={(info) => {
           // Native tooltip with the description (List rows expand to show it instead).
           const { description } = info.event.extendedProps.appointment as Appointment
-          if (info.view.type !== 'listWeek' && description) info.el.title = description
+          if (info.view.type !== AGENDA_VIEW && description) info.el.title = description
         }}
         views={{
-          listWeek: {
+          [AGENDA_VIEW]: {
+            type: 'list',
+            visibleRange: () => getAgendaRange(),
             eventContent: (arg) => {
               const appointment = arg.event.extendedProps.appointment as Appointment
               return (
