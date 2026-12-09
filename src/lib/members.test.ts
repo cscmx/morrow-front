@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { getMemberCategories, memberFormToPayload, MEMBER_COLORS } from './members'
+import {
+  getMemberCategories,
+  getTodayInputDate,
+  isFutureDate,
+  memberFormToPayload,
+  MEMBER_COLORS,
+} from './members'
 import type { Member } from '../types'
 
 const member = (category: string | null): Member => ({
@@ -34,6 +40,38 @@ describe('getMemberCategories', () => {
   it('ignores null and empty categories', () => {
     const members = [member(null), member(''), member('   '), member('person')]
     expect(getMemberCategories(members)).toEqual(['person'])
+  })
+})
+
+describe('getTodayInputDate', () => {
+  it('returns the local date as YYYY-MM-DD', () => {
+    expect(getTodayInputDate(new Date(2026, 11, 9, 10, 30))).toBe('2026-12-09')
+  })
+
+  it('does not shift the day near midnight', () => {
+    expect(getTodayInputDate(new Date(2026, 0, 1, 0, 5))).toBe('2026-01-01')
+    expect(getTodayInputDate(new Date(2026, 11, 31, 23, 55))).toBe('2026-12-31')
+  })
+})
+
+describe('isFutureDate', () => {
+  const now = new Date(2026, 11, 9, 10, 30)
+
+  it('is true for a day after today', () => {
+    expect(isFutureDate('2026-12-10', now)).toBe(true)
+    expect(isFutureDate('2027-01-01', now)).toBe(true)
+  })
+
+  it('is false for today', () => {
+    expect(isFutureDate('2026-12-09', now)).toBe(false)
+  })
+
+  it('is false for a past day', () => {
+    expect(isFutureDate('2015-04-20', now)).toBe(false)
+  })
+
+  it('is false when the date is empty', () => {
+    expect(isFutureDate('', now)).toBe(false)
   })
 })
 
