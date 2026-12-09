@@ -64,9 +64,11 @@ export function CalendarTopbar({
             <ChevronRight />
           </Button>
         )}
-        <Button size="sm" variant="outline" onClick={() => api()?.today()}>
-          Today
-        </Button>
+        {!isAgenda && (
+          <Button size="sm" variant="outline" onClick={() => api()?.today()}>
+            Today
+          </Button>
+        )}
       </div>
 
       <div className="flex items-center gap-2">
