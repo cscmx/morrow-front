@@ -36,6 +36,7 @@ export function CalendarPage() {
         start: getDefaultStart(date, allDay),
         end: '',
         isHighlighted: false,
+        memberIds: [],
       },
     })
   }
@@ -49,6 +50,7 @@ export function CalendarPage() {
         start: toInputDateTime(appointment.start_date_time),
         end: toInputDateTime(appointment.end_date_time),
         isHighlighted: appointment.is_highlighted,
+        memberIds: appointment.members.map((member) => member.id),
       },
     })
   }
