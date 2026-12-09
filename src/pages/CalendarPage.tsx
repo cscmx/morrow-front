@@ -71,7 +71,10 @@ export function CalendarPage() {
       </header>
       {loading && <p className="text-gray-700">Loading your calendar…</p>}
       {error && (
-        <p className="text-gray-900">Something went wrong loading your calendar. Please reload.</p>
+        <div className="flex flex-col items-start gap-4">
+          <p className="text-gray-900">Something went wrong loading your calendar. Please reload.</p>
+          <SettingsMenu onLogout={() => void logout()} />
+        </div>
       )}
       {calendar && (
         <>
