@@ -11,6 +11,7 @@ import { MemberList } from '@/components/MemberList'
 import type { MemberFilter } from '@/components/MemberList'
 import { MiniCalendar } from '@/components/MiniCalendar'
 import { MobileCalendarNav } from '@/components/MobileCalendarNav'
+import { SelectedDayAppointments } from '@/components/SelectedDayAppointments'
 import { SettingsMenu } from '@/components/SettingsMenu'
 import { UpcomingAppointments } from '@/components/UpcomingAppointments'
 import { Button } from '@/components/ui/button'
@@ -25,6 +26,7 @@ import {
 import { Switch } from '@/components/ui/switch'
 import { useAuth } from '@/context/AuthContext'
 import { useCalendar } from '@/context/CalendarContext'
+import { AGENDA_VIEW } from '@/lib/agenda'
 import { getDefaultStart, toInputDateTime } from '@/lib/appointmentForm'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
@@ -91,6 +93,12 @@ export function CalendarPage() {
         memberIds: [],
       },
     })
+  }
+
+  // Desktop: a click on a day or slot creates. Mobile: it selects the day (the FAB creates).
+  function handleDateClick(date: Date, allDay: boolean) {
+    if (isMobile) setSelectedDate(formatCalendarDate(date).slice(0, 10))
+    else openCreate(date, allDay)
   }
 
   function openEdit(appointment: Appointment) {
@@ -230,7 +238,7 @@ export function CalendarPage() {
               <div className="rounded-2xl bg-white p-2 shadow-sm xl:min-h-0 xl:flex-1 xl:p-4">
                 <AppointmentCalendar
                   calendarId={calendar.id}
-                  onDateClick={openCreate}
+                  onDateClick={handleDateClick}
                   onEventClick={openEdit}
                   refreshKey={refreshKey}
                   calendarRef={calendarRef}
@@ -241,6 +249,28 @@ export function CalendarPage() {
                   highlightsOnly={highlightsOnly}
                 />
               </div>
+              {/* The list view already shows the agenda, so both lists are hidden there. */}
+              {isMobile && view.type !== AGENDA_VIEW && (
+                <>
+                  <SelectedDayAppointments
+                    calendarId={calendar.id}
+                    selectedDay={selectedDate}
+                    onSelect={openEdit}
+                    refreshKey={refreshKey}
+                    memberId={memberId}
+                    noMembers={noMembers}
+                    highlightsOnly={highlightsOnly}
+                  />
+                  <UpcomingAppointments
+                    calendarId={calendar.id}
+                    onSelect={openEdit}
+                    refreshKey={refreshKey}
+                    memberId={memberId}
+                    noMembers={noMembers}
+                    highlightsOnly={highlightsOnly}
+                  />
+                </>
+              )}
             </div>
           </div>
 
