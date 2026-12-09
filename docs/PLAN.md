@@ -39,3 +39,6 @@ appointment form as bottom sheet. No new libs.
 final visual pass, README with run instructions. Review event and UI colors.
 Improve list view format.
 Optional: API appointments_count on members, to warn before delete instead of after.
+Optional: details popover on event click (view before edit).
+Optional (API): include appointments that start before the range and end inside it
+(index filters by start_date_time >= start).
