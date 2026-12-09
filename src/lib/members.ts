@@ -41,6 +41,25 @@ export function isFutureDate(value: string, now: Date = new Date()): boolean {
   return value !== '' && value > getTodayInputDate(now)
 }
 
+const MAX_AGE_YEARS = 120
+
+const isLeapYear = (year: number): boolean => (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0
+
+// Earliest date of birth accepted: today minus 120 years, as a local "YYYY-MM-DD".
+// Built from local parts, never toISOString(). Feb 29 becomes Feb 28 when that
+// year has no Feb 29 (e.g. 1900), instead of rolling over to Mar 1.
+export function getMinBirthInputDate(now: Date = new Date()): string {
+  const year = now.getFullYear() - MAX_AGE_YEARS
+  const month = now.getMonth() + 1
+  let day = now.getDate()
+  if (month === 2 && day === 29 && !isLeapYear(year)) day = 28
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
+export function isTooOldDate(value: string, now: Date = new Date()): boolean {
+  return value !== '' && value < getMinBirthInputDate(now)
+}
+
 // Categories already used in the calendar, for the datalist. Case and
 // surrounding spaces are ignored so "Pet" and " pet " are not suggested twice.
 export function getMemberCategories(members: Member[]): string[] {
