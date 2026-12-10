@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Star } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { filterAppointments } from '@/lib/filters'
@@ -99,7 +100,12 @@ export function UpcomingAppointments({
               onClick={() => onSelect(appointment)}
               className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-gray-100"
             >
-              <span className="block truncate text-sm text-gray-900">{appointment.title}</span>
+              <span className="flex items-center gap-1 text-sm text-gray-900">
+                <span className="truncate">{appointment.title}</span>
+                {appointment.is_highlighted && (
+                  <Star aria-label="Highlighted" className="size-3 shrink-0 fill-current" />
+                )}
+              </span>
               <span className="block text-xs text-gray-700">
                 {formatWhen(appointment.start_date_time)}
               </span>

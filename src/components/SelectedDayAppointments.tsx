@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Star } from 'lucide-react'
 import { getAppointmentColor } from '@/components/AppointmentCalendar'
 import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
@@ -132,6 +133,12 @@ export function SelectedDayAppointments({
               <span className="min-w-0 flex-1">
                 <span className="block wrap-anywhere text-sm text-gray-900">
                   {appointment.title}
+                  {appointment.is_highlighted && (
+                    <Star
+                      aria-label="Highlighted"
+                      className="ml-1 inline size-3 fill-current align-baseline"
+                    />
+                  )}
                 </span>
                 <span className="block text-xs text-gray-700">
                   {formatTime(appointment.start_date_time)}

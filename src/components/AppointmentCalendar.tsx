@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
+import { Star } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -24,6 +25,28 @@ const agendaVisibleRange = () => getAgendaRange()
 
 // Also stable, for the same reason.
 const calendarNow = () => formatFormDate(new Date())
+
+// Highlighted events get a stronger border (see .fc-event-highlighted in index.css).
+const highlightClass = (arg: EventContentArg): string[] =>
+  (arg.event.extendedProps.appointment as Appointment).is_highlighted
+    ? ['fc-event-highlighted']
+    : []
+
+// Month, week and day: a star before the text on highlighted events. Other events return
+// true, which tells FullCalendar to keep its default content (undefined renders nothing).
+// The List view has its own content.
+function renderEventContent(arg: EventContentArg) {
+  if (!(arg.event.extendedProps.appointment as Appointment).is_highlighted) return true
+  return (
+    <div className="flex min-w-0 items-center gap-1 px-1">
+      <Star aria-label="Highlighted" className="size-3 shrink-0 fill-current" />
+      <span className="truncate">
+        {arg.timeText && `${arg.timeText} `}
+        {arg.event.title}
+      </span>
+    </div>
+  )
+}
 
 // The appointment takes the color of its first member, or neutral gray without members.
 export function getAppointmentColor(appointment: Appointment): string {
@@ -182,6 +205,8 @@ export function AppointmentCalendar({
         initialView="dayGridMonth"
         timeZone="UTC"
         now={calendarNow}
+        eventClassNames={highlightClass}
+        eventContent={renderEventContent}
         dayCellClassNames={selectedDayClass}
         dayHeaderClassNames={selectedDayClass}
         headerToolbar={false}

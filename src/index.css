@@ -141,6 +141,10 @@
 .fc .fc-event {
     border-radius: 0.5rem;
 }
+/* Highlighted appointments: a slightly stronger border, in dark gray (not a pastel). */
+.fc .fc-event.fc-event-highlighted {
+    border: 2px solid rgba(31, 41, 55, 0.55);
+}
 
 /* Mobile list view: compact time column that wraps, so the table never gets wider than the screen. */
 @media (max-width: 1279px) {

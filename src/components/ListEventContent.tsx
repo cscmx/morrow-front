@@ -1,4 +1,4 @@
-import { ChevronRight, Pencil } from 'lucide-react'
+import { ChevronRight, Pencil, Star } from 'lucide-react'
 import type { Appointment } from '@/types'
 
 interface ListEventContentProps {
@@ -28,6 +28,9 @@ export function ListEventContent({ appointment, expanded }: ListEventContentProp
         <span className="min-w-0 flex-1 wrap-anywhere text-gray-900 xl:truncate">
           {appointment.title}
         </span>
+        {appointment.is_highlighted && (
+          <Star aria-label="Highlighted" className="size-3.5 shrink-0 fill-current text-gray-900" />
+        )}
         <button
           type="button"
           data-edit-appointment
