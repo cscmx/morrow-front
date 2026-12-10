@@ -162,15 +162,26 @@ export function CalendarPage() {
   )
 
   // Mobile drawer: members (with "No members"), the highlights filter and settings.
+  // Changing a filter closes the drawer, so the result is visible right away.
   const drawerContent = (
     <>
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-        <MemberList filter={memberFilter} onFilterChange={setMemberFilter} onChanged={refresh} />
+        <MemberList
+          filter={memberFilter}
+          onFilterChange={(next) => {
+            setMemberFilter(next)
+            setDrawerOpen(false)
+          }}
+          onChanged={refresh}
+        />
         <div className="flex items-center gap-2 rounded-2xl bg-white p-4 shadow-sm">
           <Switch
             id="drawer-highlights-only"
             checked={highlightsOnly}
-            onCheckedChange={setHighlightsOnly}
+            onCheckedChange={(next) => {
+              setHighlightsOnly(next)
+              setDrawerOpen(false)
+            }}
           />
           <Label htmlFor="drawer-highlights-only" className="text-sm text-gray-900">
             Highlights only
