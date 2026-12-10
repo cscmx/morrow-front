@@ -141,8 +141,10 @@
 .fc .fc-event {
     border-radius: 0.5rem;
 }
-/* Highlighted appointments: a slightly stronger border, in dark gray (not a pastel). */
-.fc .fc-event.fc-event-highlighted {
+/* Highlighted appointments: a slightly stronger border, in dark gray (not a pastel).
+   Only month, week and day blocks: list rows are table rows and also have .fc-event. */
+.fc .fc-daygrid-event.fc-event-highlighted,
+.fc .fc-timegrid-event.fc-event-highlighted {
     border: 2px solid rgba(31, 41, 55, 0.55);
 }
 
@@ -158,17 +160,33 @@
     }
 }
 
-/* Day picked in the mini-calendar: soft lavender in month, week and list views. */
-.fc .fc-day-selected,
-.fc .fc-day-selected.fc-day-today,
-.fc .fc-list-day.fc-day-selected .fc-list-day-cushion {
-    background-color: #E4DAF3;
+/* List view: rounded corners on the whole list. */
+.fc .fc-list {
+    border-radius: 1rem;
+    overflow: hidden;
 }
 
-/* Mobile list view: the tapped (expanded) row, same lavender as the selected day. */
-.fc .fc-list-event-expanded td,
-.fc .fc-list-event-expanded:hover td {
-    background-color: #E4DAF3;
+/* List view day headers: default gray background, serif heading. */
+.fc .fc-list-day-cushion {
+    color: #374151;
+    font-family: var(--font-heading);
+    font-weight: 500;
+}
+.fc .fc-list-day-cushion a {
+    color: #374151;
+}
+
+/* Day picked in the mini-calendar: pale lavender (palette Lavender at 22%) in month and week views. */
+.fc .fc-day-selected,
+.fc .fc-day-selected.fc-day-today {
+    background-color: rgba(167, 170, 221, 0.22);
+}
+
+/* List view day header: the selected day (desktop) or the day of the tapped appointment (mobile),
+   in the same lavender as the selected day. */
+.fc .fc-list-day.fc-day-selected .fc-list-day-cushion,
+.fc .fc-list-day.fc-day-expanded .fc-list-day-cushion {
+    background-color: rgba(167, 170, 221, 0.22);
 }
 
 /* Mini-calendar: compact month grid without borders. */

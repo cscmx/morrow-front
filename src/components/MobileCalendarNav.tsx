@@ -95,7 +95,7 @@ export function MobileCalendarNav({
             <ChevronLeft />
           </Button>
         )}
-        <h2 className="min-w-0 flex-1 text-center font-heading text-3xl text-gray-900">
+        <h2 className="min-w-0 flex-1 text-center font-heading text-2xl text-gray-900">
           {isAgenda ? 'Upcoming' : view.title}
         </h2>
         {!isAgenda && (

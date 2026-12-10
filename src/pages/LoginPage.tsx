@@ -56,7 +56,7 @@ export function LoginPage() {
     <main className="flex min-h-screen items-center justify-center p-6">
       <Card className="w-full max-w-md gap-6 rounded-2xl bg-white px-8 py-10 shadow-md">
         <div className="text-center">
-          <h1 className="text-4xl tracking-wide text-gray-900">MORROW</h1>
+          <h1 className="text-4xl tracking-wider text-gray-900">MORROW</h1>
           <p className="mt-2 text-sm text-gray-600">
             {isRegister ? 'Create your account' : 'Welcome back'}
           </p>

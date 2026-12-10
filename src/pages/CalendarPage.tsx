@@ -205,7 +205,7 @@ export function CalendarPage() {
         ) : (
           <>
             <div className="flex items-baseline gap-4">
-              <span className="text-3xl tracking-wide text-gray-900">MORROW</span>
+              <span className="font-heading text-3xl tracking-wider text-gray-900">MORROW</span>
               {user && (
                 <span className="hidden font-heading text-lg text-gray-700 xl:inline">
                   Hello, {user.name}
@@ -234,7 +234,7 @@ export function CalendarPage() {
               <Sheet open={drawerOpen} onOpenChange={setDrawerOpen}>
                 <SheetContent side="left" className="flex w-80 flex-col gap-4 p-4">
                   <SheetHeader className="p-0">
-                    <SheetTitle className="text-2xl tracking-wide">MORROW</SheetTitle>
+                    <SheetTitle className="font-heading text-2xl tracking-wider">MORROW</SheetTitle>
                     <SheetDescription className="sr-only">
                       Members, filters and settings
                     </SheetDescription>
@@ -303,7 +303,7 @@ export function CalendarPage() {
               variant="ghost"
               size="icon"
               aria-label="New appointment"
-              className="fixed right-4 bottom-4 z-40 size-13 rounded-full border border-white/60 bg-[#D9CCEE] text-gray-900 shadow-[-4px_-4px_10px_rgba(255,255,255,0.9),8px_8px_18px_rgba(167,170,221,0.55)] hover:bg-[#D1C2EA]"
+              className="fixed right-4 bottom-[calc(1.5rem+env(safe-area-inset-bottom))] z-40 size-13 rounded-full border border-white/60 bg-[#A7AADD] text-gray-900 shadow-[-4px_-4px_10px_rgba(255,255,255,0.9),8px_8px_18px_rgba(167,170,221,0.55)] hover:bg-[#A7AADD]/85"
               onClick={createOnSelectedDay}
             >
               <Plus className="size-6" />

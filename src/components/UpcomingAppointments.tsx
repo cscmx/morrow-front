@@ -98,7 +98,7 @@ export function UpcomingAppointments({
             <button
               type="button"
               onClick={() => onSelect(appointment)}
-              className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-gray-100"
+              className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-[#F6DCCB]/40"
             >
               <span className="flex items-center gap-1 text-sm text-gray-900">
                 <span className="truncate">{appointment.title}</span>

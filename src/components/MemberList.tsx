@@ -159,7 +159,7 @@ export function MemberList({ filter, onFilterChange, onChanged, collapsible = fa
                   type="button"
                   aria-pressed={filter === member.id}
                   onClick={() => onFilterChange(filter === member.id ? null : member.id)}
-                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-gray-100"
+                  className="flex min-w-0 flex-1 items-center gap-3 rounded-lg px-1 py-1.5 text-left hover:bg-[#F6DCCB]/40"
                 >
                   <span
                     aria-hidden="true"

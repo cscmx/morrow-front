@@ -95,12 +95,14 @@ export function AppointmentCalendar({
   // Current view type, to size each view differently on mobile. Same value = no re-render.
   const [viewType, setViewType] = useState('dayGridMonth')
   const isAgenda = viewType === AGENDA_VIEW
-  // List view accordion: the id of the one expanded appointment, if any.
-  const [expandedId, setExpandedId] = useState<number | null>(null)
+  // List view accordion: the one expanded appointment (id and its day), if any.
+  const [expanded, setExpanded] = useState<{ id: number; day: string } | null>(null)
+  const expandedId = expanded?.id ?? null
 
   // Opening a row closes the one that was open; clicking the open row closes it.
-  function toggleExpanded(id: number) {
-    setExpandedId((current) => (current === id ? null : id))
+  function toggleExpanded(appointment: Appointment) {
+    const day = formatCalendarDate(appointment.start_date_time).slice(0, 10)
+    setExpanded((current) => (current?.id === appointment.id ? null : { id: appointment.id, day }))
   }
 
   // List view: the edit button opens the editor, any other click toggles the row.
@@ -113,17 +115,26 @@ export function AppointmentCalendar({
     if (target instanceof Element && target.closest('[data-edit-appointment]')) {
       return onEventClick(appointment)
     }
-    toggleExpanded(appointment.id)
+    toggleExpanded(appointment)
   }
 
   // Adds the highlight class to the selected day (day cells, week headers, list headers).
-  // On mobile the list view has no selected day: its expanded row is highlighted instead.
+  // On mobile the list view has no selected day: the header of the expanded row's day is tinted instead.
   const selectedDayClass = (arg: { date: Date; view: { type: string } }): string[] =>
     selectedDate &&
     !(isMobile && arg.view.type === AGENDA_VIEW) &&
     formatCalendarDate(arg.date).slice(0, 10) === selectedDate
       ? ['fc-day-selected']
       : []
+
+  // Day headers: the selected day, plus (mobile list) the day of the tapped appointment.
+  const dayHeaderClass = (arg: { date: Date; view: { type: string } }): string[] =>
+    isMobile &&
+    arg.view.type === AGENDA_VIEW &&
+    expanded &&
+    formatCalendarDate(arg.date).slice(0, 10) === expanded.day
+      ? [...selectedDayClass(arg), 'fc-day-expanded']
+      : selectedDayClass(arg)
 
   useEffect(() => {
     // 0 is the initial render: FullCalendar already fetches by itself.
@@ -165,11 +176,6 @@ export function AppointmentCalendar({
       [AGENDA_VIEW]: {
         type: 'list',
         visibleRange: agendaVisibleRange,
-        // Mobile: the tapped (expanded) row is highlighted.
-        eventClassNames: (arg: EventContentArg) => {
-          const appointment = arg.event.extendedProps.appointment as Appointment
-          return isMobile && expandedId === appointment.id ? ['fc-list-event-expanded'] : []
-        },
         eventContent: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
           return (
@@ -181,7 +187,7 @@ export function AppointmentCalendar({
         },
       },
     }),
-    [expandedId, isMobile],
+    [expandedId],
   )
 
   return (
@@ -208,7 +214,7 @@ export function AppointmentCalendar({
         eventClassNames={highlightClass}
         eventContent={renderEventContent}
         dayCellClassNames={selectedDayClass}
-        dayHeaderClassNames={selectedDayClass}
+        dayHeaderClassNames={dayHeaderClass}
         headerToolbar={false}
         datesSet={(info) => {
           setViewType(info.view.type)

@@ -123,7 +123,7 @@ export function SelectedDayAppointments({
             <button
               type="button"
               onClick={() => onSelect(appointment)}
-              className="flex w-full items-start gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-gray-100"
+              className="flex w-full items-start gap-3 rounded-xl px-2 py-1.5 text-left hover:bg-[#F6DCCB]/40"
             >
               <span
                 aria-hidden="true"

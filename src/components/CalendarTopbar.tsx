@@ -65,7 +65,12 @@ export function CalendarTopbar({
           </Button>
         )}
         {!isAgenda && (
-          <Button size="sm" variant="outline" onClick={() => api()?.today()}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-gray-200 bg-white text-gray-900 shadow-sm hover:bg-gray-50"
+            onClick={() => api()?.today()}
+          >
             Today
           </Button>
         )}
@@ -82,9 +87,13 @@ export function CalendarTopbar({
         </Label>
       </div>
 
-      <Button className="rounded-xl" onClick={onNewAppointment}>
+      <Button
+        aria-label="New appointment"
+        className="rounded-xl border border-[#A7AADD] bg-[#F1F0FA] text-gray-900 hover:bg-[#A7AADD]/20"
+        onClick={onNewAppointment}
+      >
         <Plus />
-        New Appointment
+        New
       </Button>
     </div>
   )
