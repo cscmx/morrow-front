@@ -12,12 +12,20 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet'
 import { Switch } from '@/components/ui/switch'
 import { Textarea } from '@/components/ui/textarea'
 import { useMembers } from '@/context/MembersContext'
 import { addMinutes, formToPayload } from '@/lib/appointmentForm'
 import type { AppointmentFormValues } from '@/lib/appointmentForm'
 import { getApiErrorMessage, getFieldErrors } from '@/lib/errors'
+import { useIsMobile } from '@/lib/useIsMobile'
 import { createAppointment, updateAppointment } from '@/services/appointments'
 import { checkOverlaps } from '@/services/overlaps'
 
@@ -57,29 +65,54 @@ export function AppointmentFormDialog({
   onSaved,
   onDelete,
 }: AppointmentFormDialogProps) {
+  // The page mounts this component each time a form opens. The mode is read once then, so
+  // resizing or rotating while the form is open does not swap Sheet/Dialog and lose the values.
+  const isMobileNow = useIsMobile()
+  const [isMobile] = useState(isMobileNow)
+  const title = appointmentId === undefined ? 'New appointment' : 'Edit appointment'
+  const description = 'Add the details of the appointment.'
+
+  // DialogContent and SheetContent unmount when closed, so the form state resets on each open.
+  const form = (
+    <AppointmentForm
+      calendarId={calendarId}
+      initialValues={initialValues}
+      appointmentId={appointmentId}
+      onDelete={onDelete}
+      onCancel={() => onOpenChange(false)}
+      onSaved={() => {
+        onOpenChange(false)
+        onSaved()
+      }}
+    />
+  )
+
+  // Mobile: a bottom sheet. Desktop: a centered modal.
+  if (isMobile) {
+    return (
+      <Sheet open={open} onOpenChange={onOpenChange}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[90dvh] overflow-y-auto rounded-t-2xl bg-white p-4 shadow-md"
+        >
+          <SheetHeader className="p-0">
+            <SheetTitle className="font-serif text-2xl text-gray-900">{title}</SheetTitle>
+            <SheetDescription className="text-gray-600">{description}</SheetDescription>
+          </SheetHeader>
+          {form}
+        </SheetContent>
+      </Sheet>
+    )
+  }
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="rounded-2xl bg-white shadow-md sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-serif text-2xl text-gray-900">
-            {appointmentId === undefined ? 'New appointment' : 'Edit appointment'}
-          </DialogTitle>
-          <DialogDescription className="text-gray-600">
-            Add the details of the appointment.
-          </DialogDescription>
+          <DialogTitle className="font-serif text-2xl text-gray-900">{title}</DialogTitle>
+          <DialogDescription className="text-gray-600">{description}</DialogDescription>
         </DialogHeader>
-        {/* DialogContent unmounts when closed, so the form state resets on each open. */}
-        <AppointmentForm
-          calendarId={calendarId}
-          initialValues={initialValues}
-          appointmentId={appointmentId}
-          onDelete={onDelete}
-          onCancel={() => onOpenChange(false)}
-          onSaved={() => {
-            onOpenChange(false)
-            onSaved()
-          }}
-        />
+        {form}
       </DialogContent>
     </Dialog>
   )
