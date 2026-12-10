@@ -48,6 +48,7 @@ Optional: API appointments_count on members, to warn before delete instead of af
 Optional: details popover on event click (view before edit).
 Optional: swipe to change month on mobile.
 Optional: Review mobile form sheet height (iOS-like near full height) after using it.
+Optional: Review mobile month title size after using it.
 Optional: "+ New member" chip in the appointment form that opens MemberFormDialog
 and selects the new member after saving.
 Optional (API): include appointments that start before the range and end inside it
@@ -56,5 +57,7 @@ Optional (API): include appointments that start before the range and end inside 
 ## Future (after the course)
 
 - Keyword search (title/description), like iOS; needs a q param in the API.
+- Start and end in one combined picker, like iOS (custom component).
+- Tap the month title to pick month/year, like iOS.
 - All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
   FullCalendar allDay. All-day events don't count as overlaps.
