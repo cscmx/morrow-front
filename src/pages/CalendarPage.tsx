@@ -142,7 +142,12 @@ export function CalendarPage() {
         }}
       />
       <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
-        <MemberList filter={memberFilter} onFilterChange={setMemberFilter} onChanged={refresh} />
+        <MemberList
+          collapsible
+          filter={memberFilter}
+          onFilterChange={setMemberFilter}
+          onChanged={refresh}
+        />
         <UpcomingAppointments
           calendarId={calendar.id}
           onSelect={openEdit}
