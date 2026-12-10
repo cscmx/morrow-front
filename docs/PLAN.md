@@ -56,6 +56,9 @@ Optional (API): include appointments that start before the range and end inside 
 
 ## Future (after the course)
 
+- Lighter member palette (needs seeder update).
+- Theme choice: pastel or neutral background.
+- Desktop list view: highlight the tapped appointment with a pale yellow background, like a real highlighter.
 - Keyword search (title/description), like iOS; needs a q param in the API.
 - Start and end in one combined picker, like iOS (custom component).
 - Tap the month title to pick month/year, like iOS.
