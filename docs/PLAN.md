@@ -34,17 +34,20 @@ Mini-calendar is a small FullCalendar daygrid. No new libs.
 (frontend, exclusive chip), "Highlights only" (frontend). Upcoming follows the filters.
 List view is an agenda: from today for 12 months, no prev/next, title "Upcoming".
 No new libs.
-10. **feat: responsive mobile.** Hamburger drawer (shadcn Sheet), compact
-clock, FAB, bottom-left Settings, bottom sheet for views and filters,
-appointment form as bottom sheet. No new libs.
+10. **feat: responsive mobile.** ✅ DONE. Mobile/tablet layout below `xl` (1280px), desktop
+unchanged. One-line header: hamburger drawer (shadcn Sheet: members, "No members",
+"Highlights only", Settings), month title with arrows, "⋯" menu (Month, List, Today). No
+clock. Square month cells, list view in natural height. Tapping a day selects it and shows
+its appointments, then Upcoming, below the calendar (hidden in List view). FAB creates on
+the selected day. Appointment form as bottom sheet; end auto-fills to start + 30 min
+(`addMinutes`, tested). Uses shadcn sheet. No new libs.
 11. **style: polish.** Empty/loading/error states, toasts, highlight styling,
 final visual pass, README with run instructions. Review event and UI colors.
 Improve list view format.
 Optional: API appointments_count on members, to warn before delete instead of after.
 Optional: details popover on event click (view before edit).
 Optional: swipe to change month on mobile.
-Optional: All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
-FullCalendar allDay. All-day events don't count as overlaps.
+Optional: Review mobile form sheet height (iOS-like near full height) after using it.
 Optional: "+ New member" chip in the appointment form that opens MemberFormDialog
 and selects the new member after saving.
 Optional (API): include appointments that start before the range and end inside it
@@ -53,3 +56,5 @@ Optional (API): include appointments that start before the range and end inside 
 ## Future (after the course)
 
 - Keyword search (title/description), like iOS; needs a q param in the API.
+- All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
+  FullCalendar allDay. All-day events don't count as overlaps.

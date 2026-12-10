@@ -30,13 +30,20 @@ A Single Page Application (SPA) for a family calendar API. The app allows users 
     - **Topbar**: View toggles (Day, Week, Month, List), Date Range Picker, "Highlights only" toggle, and a prominent "+ New Appointment" button.
     - **Main View**: FullCalendar component taking the remaining space.
 
-### 3.2. Mobile Layout (iOS Style)
-- **Top Left**: Hamburger menu to slide out the Left Sidebar.
-- **Top Right**: Compact Date & Time.
-- **Main View**: FullCalendar takes full width/height.
-- **Bottom Right**: Floating Action Button (FAB) with a "+" to create a new appointment.
-- **Bottom Left**: Settings button (opens popover upwards).
-- **View Selection & Filters**: Managed via a Bottom Sheet (slides up from bottom) triggered by a secondary floating button.
+### 3.2. Mobile/Tablet Layout (iOS Style)
+Used below 1280px (Tailwind `xl`). Desktop layout (3.1) is unchanged.
+- **Header (one line)**: Hamburger menu (left) | month title in serif with prev/next arrows | "⋯" menu (right).
+  The "⋯" menu (popover) has Month, List and Today. There is no clock on mobile (the phone shows the time).
+- **Views**: Month and List only. If the view is Day or Week when the screen gets smaller, it switches to Month.
+- **Main View**: FullCalendar takes the full width. Month shows the whole month with square-ish cells and natural
+  height; List is an agenda in natural height. The page scrolls.
+- **Selected day**: Tapping a day selects it (tapping no longer creates). Below the calendar, a list shows that day's
+  appointments ("Today · Wed 9" by default), followed by the "Upcoming" list. Both lists are hidden in the List view.
+- **Bottom Right**: Floating Action Button (FAB) with a "+" to create a new appointment on the selected day.
+- **Drawer (from the hamburger)**: Members (with "No members"), "Highlights only" toggle and Settings (Logout).
+  No mini-calendar. Settings sits in the drawer, not as a bottom-left button.
+- **Appointment form**: Bottom Sheet (see 4.1).
+- **Filters**: Member, "No members" and "Highlights only" live in the drawer.
 
 ## 4. Features & Modals
 
