@@ -71,15 +71,12 @@ export function AppointmentCalendar({
   // Current view type, to size each view differently on mobile. Same value = no re-render.
   const [viewType, setViewType] = useState('dayGridMonth')
   const isAgenda = viewType === AGENDA_VIEW
-  // List view rows that are expanded (by appointment id).
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
+  // List view accordion: the id of the one expanded appointment, if any.
+  const [expandedId, setExpandedId] = useState<number | null>(null)
 
+  // Opening a row closes the one that was open; clicking the open row closes it.
   function toggleExpanded(id: number) {
-    setExpandedIds((current) => {
-      const next = new Set(current)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
+    setExpandedId((current) => (current === id ? null : id))
   }
 
   // List view: the edit button opens the editor, any other click toggles the row.
@@ -147,20 +144,20 @@ export function AppointmentCalendar({
         // Mobile: the tapped (expanded) row is highlighted.
         eventClassNames: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
-          return isMobile && expandedIds.has(appointment.id) ? ['fc-list-event-expanded'] : []
+          return isMobile && expandedId === appointment.id ? ['fc-list-event-expanded'] : []
         },
         eventContent: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
           return (
             <ListEventContent
               appointment={appointment}
-              expanded={expandedIds.has(appointment.id)}
+              expanded={expandedId === appointment.id}
             />
           )
         },
       },
     }),
-    [expandedIds, isMobile],
+    [expandedId, isMobile],
   )
 
   return (
