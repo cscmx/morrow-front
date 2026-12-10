@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type FullCalendar from '@fullcalendar/react'
-import { Menu, Plus } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { AppointmentCalendar } from '@/components/AppointmentCalendar'
 import type { CalendarView } from '@/components/AppointmentCalendar'
 import { AppointmentFormDialog } from '@/components/AppointmentFormDialog'
@@ -74,8 +74,12 @@ export function CalendarPage() {
     }
   }, [isMobile, view.type])
 
-  // Mobile "Today": select today and go to it.
+  // Mobile "Today": select today and go to it. The list view starts today, so it scrolls to the top.
   function goToday() {
+    if (view.type === AGENDA_VIEW) {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     setSelectedDate(formatFormDate(new Date()).slice(0, 10))
     calendarRef.current?.getApi().today()
   }
@@ -176,18 +180,12 @@ export function CalendarPage() {
     <main className="flex min-h-dvh flex-col gap-3 p-3 pb-24 xl:h-dvh xl:min-h-0 xl:gap-4 xl:p-6">
       <header className="flex items-center justify-between gap-2">
         {isMobile && calendar ? (
-          <>
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label="Open menu"
-              className="rounded-full bg-white/70 shadow-sm"
-              onClick={() => setDrawerOpen(true)}
-            >
-              <Menu />
-            </Button>
-            <MobileCalendarNav calendarRef={calendarRef} view={view} onToday={goToday} />
-          </>
+          <MobileCalendarNav
+            calendarRef={calendarRef}
+            view={view}
+            onOpenDrawer={() => setDrawerOpen(true)}
+            onToday={goToday}
+          />
         ) : (
           <>
             <div className="flex items-baseline gap-4">
