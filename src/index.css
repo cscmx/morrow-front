@@ -142,10 +142,28 @@
     border-radius: 0.5rem;
 }
 
+/* Mobile list view: compact time column that wraps, so the table never gets wider than the screen. */
+@media (max-width: 1279px) {
+    .fc .fc-list-table td {
+        padding: 8px;
+    }
+    .fc .fc-list-event-time {
+        width: 5.5rem;
+        white-space: normal;
+        font-size: 0.75rem;
+    }
+}
+
 /* Day picked in the mini-calendar: soft lavender in month, week and list views. */
 .fc .fc-day-selected,
 .fc .fc-day-selected.fc-day-today,
 .fc .fc-list-day.fc-day-selected .fc-list-day-cushion {
+    background-color: #E4DAF3;
+}
+
+/* Mobile list view: the tapped (expanded) row, same lavender as the selected day. */
+.fc .fc-list-event-expanded td,
+.fc .fc-list-event-expanded:hover td {
     background-color: #E4DAF3;
 }
 

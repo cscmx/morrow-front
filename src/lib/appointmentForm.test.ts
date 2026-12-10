@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formToPayload, getDefaultStart, toInputDateTime } from './appointmentForm'
+import { addMinutes, formToPayload, getDefaultStart, toInputDateTime } from './appointmentForm'
 
 const values = {
   title: 'Dentist',
@@ -42,6 +42,34 @@ describe('formToPayload', () => {
 
   it('sends an empty member_ids when no member is selected (it clears them on update)', () => {
     expect(formToPayload({ ...values, memberIds: [] }, 1).member_ids).toEqual([])
+  })
+})
+
+describe('addMinutes (datetime-local string plus minutes, no time zone)', () => {
+  it('adds 30 minutes within the same hour and across the hour', () => {
+    expect(addMinutes('2026-12-01T10:00', 30)).toBe('2026-12-01T10:30')
+    expect(addMinutes('2026-12-01T10:45', 30)).toBe('2026-12-01T11:15')
+  })
+
+  it('moves to the next day after midnight', () => {
+    expect(addMinutes('2026-12-01T23:45', 30)).toBe('2026-12-02T00:15')
+  })
+
+  it('moves to the next month and the next year', () => {
+    expect(addMinutes('2026-11-30T23:45', 30)).toBe('2026-12-01T00:15')
+    expect(addMinutes('2026-12-31T23:45', 30)).toBe('2027-01-01T00:15')
+  })
+
+  it('handles February in common and leap years', () => {
+    expect(addMinutes('2027-02-28T23:50', 30)).toBe('2027-03-01T00:20')
+    expect(addMinutes('2028-02-28T23:50', 30)).toBe('2028-02-29T00:20')
+    expect(addMinutes('2028-02-29T23:50', 30)).toBe('2028-03-01T00:20')
+    // 2100 is not a leap year (divisible by 100 but not by 400).
+    expect(addMinutes('2100-02-28T23:50', 30)).toBe('2100-03-01T00:20')
+  })
+
+  it('throws on a value that is not "YYYY-MM-DDTHH:mm"', () => {
+    expect(() => addMinutes('', 30)).toThrow()
   })
 })
 

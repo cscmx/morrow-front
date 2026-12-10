@@ -14,7 +14,7 @@ export function ListEventContent({ appointment, expanded }: ListEventContentProp
   const hasDetails = Boolean(appointment.description) || appointment.members.length > 0
 
   return (
-    <div>
+    <div className="min-w-0">
       <div className="flex items-center gap-2">
         <button
           type="button"
@@ -24,7 +24,10 @@ export function ListEventContent({ appointment, expanded }: ListEventContentProp
         >
           <ChevronRight className={`size-4 transition-transform ${expanded ? 'rotate-90' : ''}`} />
         </button>
-        <span className="min-w-0 flex-1 truncate text-gray-900">{appointment.title}</span>
+        {/* Wraps on mobile (wrap-anywhere also breaks long words); truncates on desktop. */}
+        <span className="min-w-0 flex-1 wrap-anywhere text-gray-900 xl:truncate">
+          {appointment.title}
+        </span>
         <button
           type="button"
           data-edit-appointment
@@ -38,7 +41,7 @@ export function ListEventContent({ appointment, expanded }: ListEventContentProp
       {expanded && (
         <div className="mt-2 flex flex-col gap-2 pl-8 text-sm text-gray-700">
           {appointment.description && (
-            <p className="whitespace-pre-wrap">{appointment.description}</p>
+            <p className="min-w-0 whitespace-pre-wrap wrap-anywhere">{appointment.description}</p>
           )}
           {appointment.members.length > 0 && (
             <ul className="flex flex-wrap gap-2">

@@ -10,6 +10,7 @@ import { ListEventContent } from '@/components/ListEventContent'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
 import { filterAppointments } from '@/lib/filters'
+import { useIsMobile } from '@/lib/useIsMobile'
 import { getAppointments } from '@/services/appointments'
 import type { Appointment } from '@/types'
 
@@ -66,15 +67,16 @@ export function AppointmentCalendar({
   highlightsOnly,
 }: AppointmentCalendarProps) {
   const [error, setError] = useState(false)
-  // List view rows that are expanded (by appointment id).
-  const [expandedIds, setExpandedIds] = useState<Set<number>>(() => new Set())
+  const isMobile = useIsMobile()
+  // Current view type, to size each view differently on mobile. Same value = no re-render.
+  const [viewType, setViewType] = useState('dayGridMonth')
+  const isAgenda = viewType === AGENDA_VIEW
+  // List view accordion: the id of the one expanded appointment, if any.
+  const [expandedId, setExpandedId] = useState<number | null>(null)
 
+  // Opening a row closes the one that was open; clicking the open row closes it.
   function toggleExpanded(id: number) {
-    setExpandedIds((current) => {
-      const next = new Set(current)
-      if (!next.delete(id)) next.add(id)
-      return next
-    })
+    setExpandedId((current) => (current === id ? null : id))
   }
 
   // List view: the edit button opens the editor, any other click toggles the row.
@@ -91,8 +93,11 @@ export function AppointmentCalendar({
   }
 
   // Adds the highlight class to the selected day (day cells, week headers, list headers).
-  const selectedDayClass = (arg: { date: Date }): string[] =>
-    selectedDate && formatCalendarDate(arg.date).slice(0, 10) === selectedDate
+  // On mobile the list view has no selected day: its expanded row is highlighted instead.
+  const selectedDayClass = (arg: { date: Date; view: { type: string } }): string[] =>
+    selectedDate &&
+    !(isMobile && arg.view.type === AGENDA_VIEW) &&
+    formatCalendarDate(arg.date).slice(0, 10) === selectedDate
       ? ['fc-day-selected']
       : []
 
@@ -136,18 +141,23 @@ export function AppointmentCalendar({
       [AGENDA_VIEW]: {
         type: 'list',
         visibleRange: agendaVisibleRange,
+        // Mobile: the tapped (expanded) row is highlighted.
+        eventClassNames: (arg: EventContentArg) => {
+          const appointment = arg.event.extendedProps.appointment as Appointment
+          return isMobile && expandedId === appointment.id ? ['fc-list-event-expanded'] : []
+        },
         eventContent: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
           return (
             <ListEventContent
               appointment={appointment}
-              expanded={expandedIds.has(appointment.id)}
+              expanded={expandedId === appointment.id}
             />
           )
         },
       },
     }),
-    [expandedIds],
+    [expandedId, isMobile],
   )
 
   return (
@@ -166,7 +176,10 @@ export function AppointmentCalendar({
         dayCellClassNames={selectedDayClass}
         dayHeaderClassNames={selectedDayClass}
         headerToolbar={false}
-        datesSet={(info) => onViewChange({ type: info.view.type, title: info.view.title })}
+        datesSet={(info) => {
+          setViewType(info.view.type)
+          onViewChange({ type: info.view.type, title: info.view.title })
+        }}
         events={loadEvents}
         dateClick={(info) => onDateClick(info.date, info.allDay)}
         eventClick={handleEventClick}
@@ -176,7 +189,12 @@ export function AppointmentCalendar({
           if (info.view.type !== AGENDA_VIEW && description) info.el.title = description
         }}
         views={views}
-        height="100%"
+        // Mobile month: no height, so aspectRatio sets the cell shape (FullCalendar ignores it
+        // when a height is set). Mobile list: natural height, so the page scrolls.
+        // Extra events go behind "+more".
+        height={isMobile ? (isAgenda ? 'auto' : undefined) : '100%'}
+        aspectRatio={isMobile && !isAgenda ? 1 : undefined}
+        dayMaxEvents={isMobile}
         nowIndicator
         eventDisplay="block"
       />
