@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ChevronDown, Pencil, Plus, Trash2 } from 'lucide-react'
+import { ChevronDown, Pencil, Plus, Trash2, X } from 'lucide-react'
 import { DeleteMemberDialog } from '@/components/DeleteMemberDialog'
 import { MemberFormDialog } from '@/components/MemberFormDialog'
 import { Button } from '@/components/ui/button'
@@ -79,6 +79,11 @@ export function MemberList({ filter, onFilterChange, onChanged, collapsible = fa
     })
   }
 
+  // While collapsed, an active filter would be invisible: show it as a chip next to the title.
+  const filterLabel =
+    filter === 'none' ? 'No members' : members.find((member) => member.id === filter)?.name
+  const showFilterChip = !expanded && filter !== null && filterLabel !== undefined
+
   return (
     <section aria-label="Members" className="flex flex-col gap-3 rounded-2xl bg-white p-4 shadow-sm">
       <div className="flex items-center justify-between">
@@ -97,6 +102,17 @@ export function MemberList({ filter, onFilterChange, onChanged, collapsible = fa
             </Button>
           )}
           <h2 className="font-serif text-xl text-gray-900">Members</h2>
+          {showFilterChip && (
+            <button
+              type="button"
+              aria-label={`Clear filter: ${filterLabel}`}
+              onClick={() => onFilterChange(null)}
+              className="ml-1 flex min-w-0 items-center gap-1 rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-900 hover:bg-gray-200"
+            >
+              <span className="max-w-16 truncate">{filterLabel}</span>
+              <X className="size-3 shrink-0" aria-hidden="true" />
+            </button>
+          )}
         </div>
         <Button
           type="button"
