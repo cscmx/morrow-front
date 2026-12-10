@@ -7,6 +7,7 @@ import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { EventClickArg, EventContentArg, EventSourceFunc } from '@fullcalendar/core'
 import { ListEventContent } from '@/components/ListEventContent'
+import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
 import { filterAppointments } from '@/lib/filters'
@@ -163,9 +164,17 @@ export function AppointmentCalendar({
   return (
     <div className="flex h-full flex-col">
       {error && (
-        <p className="mb-2 text-sm text-gray-900">
-          Something went wrong loading your appointments.
-        </p>
+        <div className="mb-2 flex items-center gap-3">
+          <p className="text-sm text-gray-900">Something went wrong loading your appointments.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => calendarRef.current?.getApi().refetchEvents()}
+          >
+            Retry
+          </Button>
+        </div>
       )}
       <FullCalendar
         ref={calendarRef}

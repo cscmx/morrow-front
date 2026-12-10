@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { filterAppointments } from '@/lib/filters'
 import { getUpcoming } from '@/lib/upcoming'
@@ -42,6 +43,10 @@ export function UpcomingAppointments({
 }: UpcomingAppointmentsProps) {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [error, setError] = useState(false)
+  // True until the first response, so later refetches do not flash the loading text.
+  const [loading, setLoading] = useState(true)
+  // Bumped by the Retry button to run the fetch again.
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -57,16 +62,33 @@ export function UpcomingAppointments({
       .catch(() => {
         if (!cancelled) setError(true)
       })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
     return () => {
       cancelled = true
     }
-  }, [calendarId, refreshKey, memberId, noMembers, highlightsOnly])
+  }, [calendarId, refreshKey, retryKey, memberId, noMembers, highlightsOnly])
+
+  function retry() {
+    setError(false)
+    setLoading(true)
+    setRetryKey((key) => key + 1)
+  }
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="mb-2 text-lg text-gray-900">Upcoming</h2>
-      {error && <p className="text-sm text-gray-700">Could not load your appointments.</p>}
-      {!error && appointments.length === 0 && (
+      {loading && <p className="text-sm text-gray-700">Loading…</p>}
+      {error && (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-gray-900">Could not load your appointments.</p>
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {!loading && !error && appointments.length === 0 && (
         <p className="text-sm text-gray-700">No upcoming appointments.</p>
       )}
       <ul className="flex flex-col gap-1">

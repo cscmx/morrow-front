@@ -220,7 +220,10 @@ export function CalendarPage() {
       {loading && <p className="text-gray-700">Loading your calendar…</p>}
       {error && (
         <div className="flex flex-col items-start gap-4">
-          <p className="text-gray-900">Something went wrong loading your calendar. Please reload.</p>
+          <p className="text-gray-900">Something went wrong loading your calendar.</p>
+          <Button type="button" variant="outline" onClick={() => window.location.reload()}>
+            Reload
+          </Button>
           <SettingsMenu onLogout={() => void logout()} />
         </div>
       )}
