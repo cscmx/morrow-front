@@ -161,6 +161,12 @@
     background-color: #E4DAF3;
 }
 
+/* Mobile list view: the tapped (expanded) row, same lavender as the selected day. */
+.fc .fc-list-event-expanded td,
+.fc .fc-list-event-expanded:hover td {
+    background-color: #E4DAF3;
+}
+
 /* Mini-calendar: compact month grid without borders. */
 .mini-calendar .fc {
     --fc-border-color: transparent;

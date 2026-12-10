@@ -96,8 +96,11 @@ export function AppointmentCalendar({
   }
 
   // Adds the highlight class to the selected day (day cells, week headers, list headers).
-  const selectedDayClass = (arg: { date: Date }): string[] =>
-    selectedDate && formatCalendarDate(arg.date).slice(0, 10) === selectedDate
+  // On mobile the list view has no selected day: its expanded row is highlighted instead.
+  const selectedDayClass = (arg: { date: Date; view: { type: string } }): string[] =>
+    selectedDate &&
+    !(isMobile && arg.view.type === AGENDA_VIEW) &&
+    formatCalendarDate(arg.date).slice(0, 10) === selectedDate
       ? ['fc-day-selected']
       : []
 
@@ -141,6 +144,11 @@ export function AppointmentCalendar({
       [AGENDA_VIEW]: {
         type: 'list',
         visibleRange: agendaVisibleRange,
+        // Mobile: the tapped (expanded) row is highlighted.
+        eventClassNames: (arg: EventContentArg) => {
+          const appointment = arg.event.extendedProps.appointment as Appointment
+          return isMobile && expandedIds.has(appointment.id) ? ['fc-list-event-expanded'] : []
+        },
         eventContent: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
           return (
@@ -152,7 +160,7 @@ export function AppointmentCalendar({
         },
       },
     }),
-    [expandedIds],
+    [expandedIds, isMobile],
   )
 
   return (
