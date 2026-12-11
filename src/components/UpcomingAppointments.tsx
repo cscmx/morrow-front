@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react'
+import { Star } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { filterAppointments } from '@/lib/filters'
 import { getUpcoming } from '@/lib/upcoming'
@@ -42,6 +44,10 @@ export function UpcomingAppointments({
 }: UpcomingAppointmentsProps) {
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [error, setError] = useState(false)
+  // True until the first response, so later refetches do not flash the loading text.
+  const [loading, setLoading] = useState(true)
+  // Bumped by the Retry button to run the fetch again.
+  const [retryKey, setRetryKey] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -57,16 +63,33 @@ export function UpcomingAppointments({
       .catch(() => {
         if (!cancelled) setError(true)
       })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
     return () => {
       cancelled = true
     }
-  }, [calendarId, refreshKey, memberId, noMembers, highlightsOnly])
+  }, [calendarId, refreshKey, retryKey, memberId, noMembers, highlightsOnly])
+
+  function retry() {
+    setError(false)
+    setLoading(true)
+    setRetryKey((key) => key + 1)
+  }
 
   return (
     <section className="rounded-2xl bg-white p-4 shadow-sm">
       <h2 className="mb-2 text-lg text-gray-900">Upcoming</h2>
-      {error && <p className="text-sm text-gray-700">Could not load your appointments.</p>}
-      {!error && appointments.length === 0 && (
+      {loading && <p className="text-sm text-gray-700">Loading…</p>}
+      {error && (
+        <div className="flex flex-col items-start gap-2">
+          <p className="text-sm text-gray-900">Could not load your appointments.</p>
+          <Button type="button" variant="outline" size="sm" onClick={retry}>
+            Retry
+          </Button>
+        </div>
+      )}
+      {!loading && !error && appointments.length === 0 && (
         <p className="text-sm text-gray-700">No upcoming appointments.</p>
       )}
       <ul className="flex flex-col gap-1">
@@ -75,9 +98,14 @@ export function UpcomingAppointments({
             <button
               type="button"
               onClick={() => onSelect(appointment)}
-              className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-gray-100"
+              className="w-full rounded-xl px-2 py-1.5 text-left hover:bg-[#F6DCCB]/40"
             >
-              <span className="block truncate text-sm text-gray-900">{appointment.title}</span>
+              <span className="flex items-center gap-1 text-sm text-gray-900">
+                <span className="truncate">{appointment.title}</span>
+                {appointment.is_highlighted && (
+                  <Star aria-label="Highlighted" className="size-3 shrink-0 fill-current" />
+                )}
+              </span>
               <span className="block text-xs text-gray-700">
                 {formatWhen(appointment.start_date_time)}
               </span>

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { RefObject } from 'react'
 import type FullCalendar from '@fullcalendar/react'
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react'
@@ -31,8 +32,18 @@ export function CalendarTopbar({
   onNewAppointment,
 }: CalendarTopbarProps) {
   const api = () => calendarRef.current?.getApi()
+  // The view only reaches `view` after FullCalendar reports it (datesSet), so the old button
+  // would stay active for a moment. The clicked one is active right away; it is ignored as soon
+  // as the real view changes (view.type no longer equals the one it was clicked from).
+  const [clicked, setClicked] = useState<{ type: string; from: string } | null>(null)
+  const activeType = clicked && clicked.from === view.type ? clicked.type : view.type
   // The agenda has a fixed range, so there is nothing to navigate.
   const isAgenda = view.type === AGENDA_VIEW
+
+  function changeView(type: string) {
+    setClicked({ type, from: view.type })
+    api()?.changeView(type)
+  }
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-white p-3 shadow-sm">
@@ -41,9 +52,10 @@ export function CalendarTopbar({
           <Button
             key={type}
             size="sm"
-            variant={view.type === type ? 'default' : 'ghost'}
-            aria-pressed={view.type === type}
-            onClick={() => api()?.changeView(type)}
+            variant={activeType === type ? 'default' : 'ghost'}
+            aria-pressed={activeType === type}
+            className="transition-none"
+            onClick={() => changeView(type)}
           >
             {label}
           </Button>
@@ -65,7 +77,12 @@ export function CalendarTopbar({
           </Button>
         )}
         {!isAgenda && (
-          <Button size="sm" variant="outline" onClick={() => api()?.today()}>
+          <Button
+            size="sm"
+            variant="outline"
+            className="border-gray-200 bg-white text-gray-900 shadow-sm hover:bg-gray-50"
+            onClick={() => api()?.today()}
+          >
             Today
           </Button>
         )}
@@ -82,9 +99,13 @@ export function CalendarTopbar({
         </Label>
       </div>
 
-      <Button className="rounded-xl" onClick={onNewAppointment}>
+      <Button
+        aria-label="New appointment"
+        className="rounded-xl border border-[#A7AADD] bg-[#F1F0FA] text-gray-900 hover:bg-[#A7AADD]/20"
+        onClick={onNewAppointment}
+      >
         <Plus />
-        New Appointment
+        New
       </Button>
     </div>
   )

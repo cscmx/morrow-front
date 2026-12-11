@@ -17,3 +17,4 @@ Never merge branches. I merge them into dev myself.
 Lint with npm run lint (oxlint). Never run eslint.
 Never chain checks (tsc, lint, tests) with git commit in one command.
 Run checks first, show results, then commit separately. Add files by name, never -A or -a.
+Never look for or install browser automation (Playwright, Puppeteer). I test in my browser.

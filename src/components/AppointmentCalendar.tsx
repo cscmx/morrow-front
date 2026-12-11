@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { RefObject } from 'react'
+import { Star } from 'lucide-react'
 import FullCalendar from '@fullcalendar/react'
 import dayGridPlugin from '@fullcalendar/daygrid'
 import timeGridPlugin from '@fullcalendar/timegrid'
@@ -7,6 +8,7 @@ import listPlugin from '@fullcalendar/list'
 import interactionPlugin from '@fullcalendar/interaction'
 import type { EventClickArg, EventContentArg, EventSourceFunc } from '@fullcalendar/core'
 import { ListEventContent } from '@/components/ListEventContent'
+import { Button } from '@/components/ui/button'
 import { formatCalendarDate, formatFormDate } from '@/lib/dates'
 import { AGENDA_VIEW, getAgendaRange } from '@/lib/agenda'
 import { filterAppointments } from '@/lib/filters'
@@ -23,6 +25,28 @@ const agendaVisibleRange = () => getAgendaRange()
 
 // Also stable, for the same reason.
 const calendarNow = () => formatFormDate(new Date())
+
+// Highlighted events get a stronger border (see .fc-event-highlighted in index.css).
+const highlightClass = (arg: EventContentArg): string[] =>
+  (arg.event.extendedProps.appointment as Appointment).is_highlighted
+    ? ['fc-event-highlighted']
+    : []
+
+// Month, week and day: a star before the text on highlighted events. Other events return
+// true, which tells FullCalendar to keep its default content (undefined renders nothing).
+// The List view has its own content.
+function renderEventContent(arg: EventContentArg) {
+  if (!(arg.event.extendedProps.appointment as Appointment).is_highlighted) return true
+  return (
+    <div className="flex min-w-0 items-center gap-1 px-1">
+      <Star aria-label="Highlighted" className="size-3 shrink-0 fill-current" />
+      <span className="truncate">
+        {arg.timeText && `${arg.timeText} `}
+        {arg.event.title}
+      </span>
+    </div>
+  )
+}
 
 // The appointment takes the color of its first member, or neutral gray without members.
 export function getAppointmentColor(appointment: Appointment): string {
@@ -71,12 +95,14 @@ export function AppointmentCalendar({
   // Current view type, to size each view differently on mobile. Same value = no re-render.
   const [viewType, setViewType] = useState('dayGridMonth')
   const isAgenda = viewType === AGENDA_VIEW
-  // List view accordion: the id of the one expanded appointment, if any.
-  const [expandedId, setExpandedId] = useState<number | null>(null)
+  // List view accordion: the one expanded appointment (id and its day), if any.
+  const [expanded, setExpanded] = useState<{ id: number; day: string } | null>(null)
+  const expandedId = expanded?.id ?? null
 
   // Opening a row closes the one that was open; clicking the open row closes it.
-  function toggleExpanded(id: number) {
-    setExpandedId((current) => (current === id ? null : id))
+  function toggleExpanded(appointment: Appointment) {
+    const day = formatCalendarDate(appointment.start_date_time).slice(0, 10)
+    setExpanded((current) => (current?.id === appointment.id ? null : { id: appointment.id, day }))
   }
 
   // List view: the edit button opens the editor, any other click toggles the row.
@@ -89,17 +115,26 @@ export function AppointmentCalendar({
     if (target instanceof Element && target.closest('[data-edit-appointment]')) {
       return onEventClick(appointment)
     }
-    toggleExpanded(appointment.id)
+    toggleExpanded(appointment)
   }
 
   // Adds the highlight class to the selected day (day cells, week headers, list headers).
-  // On mobile the list view has no selected day: its expanded row is highlighted instead.
+  // On mobile the list view has no selected day: the header of the expanded row's day is tinted instead.
   const selectedDayClass = (arg: { date: Date; view: { type: string } }): string[] =>
     selectedDate &&
     !(isMobile && arg.view.type === AGENDA_VIEW) &&
     formatCalendarDate(arg.date).slice(0, 10) === selectedDate
       ? ['fc-day-selected']
       : []
+
+  // Day headers: the selected day, plus (mobile list) the day of the tapped appointment.
+  const dayHeaderClass = (arg: { date: Date; view: { type: string } }): string[] =>
+    isMobile &&
+    arg.view.type === AGENDA_VIEW &&
+    expanded &&
+    formatCalendarDate(arg.date).slice(0, 10) === expanded.day
+      ? [...selectedDayClass(arg), 'fc-day-expanded']
+      : selectedDayClass(arg)
 
   useEffect(() => {
     // 0 is the initial render: FullCalendar already fetches by itself.
@@ -141,11 +176,6 @@ export function AppointmentCalendar({
       [AGENDA_VIEW]: {
         type: 'list',
         visibleRange: agendaVisibleRange,
-        // Mobile: the tapped (expanded) row is highlighted.
-        eventClassNames: (arg: EventContentArg) => {
-          const appointment = arg.event.extendedProps.appointment as Appointment
-          return isMobile && expandedId === appointment.id ? ['fc-list-event-expanded'] : []
-        },
         eventContent: (arg: EventContentArg) => {
           const appointment = arg.event.extendedProps.appointment as Appointment
           return (
@@ -157,15 +187,23 @@ export function AppointmentCalendar({
         },
       },
     }),
-    [expandedId, isMobile],
+    [expandedId],
   )
 
   return (
     <div className="flex h-full flex-col">
       {error && (
-        <p className="mb-2 text-sm text-gray-900">
-          Something went wrong loading your appointments.
-        </p>
+        <div className="mb-2 flex items-center gap-3">
+          <p className="text-sm text-gray-900">Something went wrong loading your appointments.</p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => calendarRef.current?.getApi().refetchEvents()}
+          >
+            Retry
+          </Button>
+        </div>
       )}
       <FullCalendar
         ref={calendarRef}
@@ -173,8 +211,10 @@ export function AppointmentCalendar({
         initialView="dayGridMonth"
         timeZone="UTC"
         now={calendarNow}
+        eventClassNames={highlightClass}
+        eventContent={renderEventContent}
         dayCellClassNames={selectedDayClass}
-        dayHeaderClassNames={selectedDayClass}
+        dayHeaderClassNames={dayHeaderClass}
         headerToolbar={false}
         datesSet={(info) => {
           setViewType(info.view.type)
