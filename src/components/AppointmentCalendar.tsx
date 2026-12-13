@@ -210,6 +210,7 @@ export function AppointmentCalendar({
         plugins={[dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         timeZone="UTC"
+        firstDay={1}
         now={calendarNow}
         eventClassNames={highlightClass}
         eventContent={renderEventContent}
