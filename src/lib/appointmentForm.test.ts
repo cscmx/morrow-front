@@ -30,9 +30,14 @@ describe('formToPayload', () => {
     expect(payload.end_date_time).toBe('2027-01-01 00:15:00')
   })
 
-  it('omits end_date_time when the end is empty', () => {
+  it('sends start + 30 minutes as end_date_time when the end is empty', () => {
     const payload = formToPayload({ ...values, end: '' }, 1)
-    expect(payload).not.toHaveProperty('end_date_time')
+    expect(payload.end_date_time).toBe('2026-12-01 10:30:00')
+  })
+
+  it('computes the default end across midnight and year', () => {
+    const payload = formToPayload({ ...values, start: '2026-12-31T23:45', end: '' }, 1)
+    expect(payload.end_date_time).toBe('2027-01-01 00:15:00')
   })
 
   it('maps title, description, highlight, members and calendar_id', () => {
