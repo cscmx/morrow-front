@@ -76,6 +76,49 @@ export function addMinutes(value: string, minutes: number): string {
   return `${pad(newYear, 4)}-${pad(newMonth)}-${pad(newDay)}T${time}`
 }
 
+// Days since 1970-01-01 for a calendar date (proleptic Gregorian). Integer math only.
+function daysFromCivil(year: number, month: number, day: number): number {
+  const y = month <= 2 ? year - 1 : year
+  const era = Math.floor(y / 400)
+  const yearOfEra = y - era * 400
+  const dayOfYear = Math.floor((153 * (month + (month > 2 ? -3 : 9)) + 2) / 5) + day - 1
+  const dayOfEra = yearOfEra * 365 + Math.floor(yearOfEra / 4) - Math.floor(yearOfEra / 100) + dayOfYear
+  return era * 146097 + dayOfEra
+}
+
+function toMinutes(value: string): number {
+  const match = DATETIME_LOCAL.exec(value)
+  if (!match) throw new Error(`Invalid datetime-local value: ${value}`)
+  const [year, month, day, hours, mins] = match.slice(1).map(Number)
+  return daysFromCivil(year, month, day) * 1440 + hours * 60 + mins
+}
+
+// Minutes from `from` to `to` (negative if `to` is earlier). Same plain calendar math as
+// addMinutes, never through Date.
+export function minutesBetween(from: string, to: string): number {
+  return toMinutes(to) - toMinutes(from)
+}
+
+export const DEFAULT_DURATION_MINUTES = 30
+
+// End for a new start, like iOS Calendar: keep the current duration (old end - old start).
+// With no usable old end (empty, invalid, or not after the old start) the default duration is
+// used. An empty or still-being-typed new start gives an empty end.
+export function endForStartChange(oldStart: string, oldEnd: string, newStart: string): string {
+  let duration = DEFAULT_DURATION_MINUTES
+  try {
+    const current = minutesBetween(oldStart, oldEnd)
+    if (current > 0) duration = current
+  } catch {
+    // empty or invalid old values: keep the default duration
+  }
+  try {
+    return addMinutes(newStart, duration)
+  } catch {
+    return ''
+  }
+}
+
 // Start proposed when clicking the calendar. Month view clicks are all-day (00:00):
 // today -> next half hour (local time), another day -> 09:00. Timed clicks keep their time.
 export function getDefaultStart(clicked: Date, allDay: boolean, now: Date = new Date()): string {
