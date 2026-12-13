@@ -70,5 +70,7 @@ Monday (`firstDay: 1`) in the main and mini calendars. API untouched.
 - All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
   FullCalendar allDay. All-day events don't count as overlaps.
 - Let the user choose the first day of the week (settings).
+- Member category: when saving, if it matches an existing category ignoring case and spaces,
+  reuse the existing spelling (avoid 'Pet' and 'pet' in the data).
 - (API, after grading) Make end_date_time consistent: optional with a 30-min default in store,
   update and overlaps; move the default into one helper.
