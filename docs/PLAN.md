@@ -53,6 +53,11 @@ Optional: "+ New member" chip in the appointment form that opens MemberFormDialo
 and selects the new member after saving.
 Optional (API): include appointments that start before the range and end inside it
 (index filters by start_date_time >= start).
+12. **feat: keep the duration.** ✅ DONE. In the appointment form, changing the start keeps the
+current duration (end moves with it), like iOS Calendar; changing the end changes the duration
+the next start change keeps. Empty end = start + 30 min. Save always sends `end_date_time`
+(start + 30 min if empty). `minutesBetween` and `endForStartChange` tested. Weeks start on
+Monday (`firstDay: 1`) in the main and mini calendars. API untouched.
 
 ## Future (after the course)
 
@@ -64,3 +69,8 @@ Optional (API): include appointments that start before the range and end inside 
 - Tap the month title to pick month/year, like iOS.
 - All-day appointments: API is_all_day column + validation; form 'All day' switch hides times;
   FullCalendar allDay. All-day events don't count as overlaps.
+- Let the user choose the first day of the week (settings).
+- Member category: when saving, if it matches an existing category ignoring case and spaces,
+  reuse the existing spelling (avoid 'Pet' and 'pet' in the data).
+- (API, after grading) Make end_date_time consistent: optional with a 30-min default in store,
+  update and overlaps; move the default into one helper.

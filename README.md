@@ -227,4 +227,6 @@ I read and checked every prompt and every change before committing it.
 
 Product owner **Carolina Sainz**.
 
-Repository: [github.com/cscmx/morrow-api](https://github.com/cscmx/morrow-api.git)
+Repository:
+Front: [github.com/cscmx/morrow-front](https://github.com/cscmx/morrow-front)
+API: [github.com/cscmx/morrow-api](https://github.com/cscmx/morrow-api)

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { addMinutes, formToPayload, getDefaultStart, toInputDateTime } from './appointmentForm'
+import {
+  addMinutes,
+  endForStartChange,
+  formToPayload,
+  getDefaultStart,
+  minutesBetween,
+  toInputDateTime,
+} from './appointmentForm'
 
 const values = {
   title: 'Dentist',
@@ -23,9 +30,14 @@ describe('formToPayload', () => {
     expect(payload.end_date_time).toBe('2027-01-01 00:15:00')
   })
 
-  it('omits end_date_time when the end is empty', () => {
+  it('sends start + 30 minutes as end_date_time when the end is empty', () => {
     const payload = formToPayload({ ...values, end: '' }, 1)
-    expect(payload).not.toHaveProperty('end_date_time')
+    expect(payload.end_date_time).toBe('2026-12-01 10:30:00')
+  })
+
+  it('computes the default end across midnight and year', () => {
+    const payload = formToPayload({ ...values, start: '2026-12-31T23:45', end: '' }, 1)
+    expect(payload.end_date_time).toBe('2027-01-01 00:15:00')
   })
 
   it('maps title, description, highlight, members and calendar_id', () => {
@@ -70,6 +82,82 @@ describe('addMinutes (datetime-local string plus minutes, no time zone)', () => 
 
   it('throws on a value that is not "YYYY-MM-DDTHH:mm"', () => {
     expect(() => addMinutes('', 30)).toThrow()
+  })
+})
+
+describe('minutesBetween (minutes from one datetime-local string to another)', () => {
+  it('counts minutes inside the same day', () => {
+    expect(minutesBetween('2026-12-01T10:00', '2026-12-01T11:30')).toBe(90)
+    expect(minutesBetween('2026-12-01T10:00', '2026-12-01T10:00')).toBe(0)
+  })
+
+  it('counts across midnight', () => {
+    expect(minutesBetween('2026-12-01T23:45', '2026-12-02T00:15')).toBe(30)
+  })
+
+  it('counts across months and years', () => {
+    expect(minutesBetween('2026-11-30T23:45', '2026-12-01T00:15')).toBe(30)
+    expect(minutesBetween('2026-12-31T23:45', '2027-01-01T00:15')).toBe(30)
+    expect(minutesBetween('2026-12-01T10:00', '2027-12-01T10:00')).toBe(365 * 1440)
+  })
+
+  it('handles leap years', () => {
+    expect(minutesBetween('2028-02-28T12:00', '2028-03-01T12:00')).toBe(2 * 1440)
+    expect(minutesBetween('2027-02-28T12:00', '2027-03-01T12:00')).toBe(1440)
+    expect(minutesBetween('2100-02-28T12:00', '2100-03-01T12:00')).toBe(1440)
+    expect(minutesBetween('2000-02-28T12:00', '2000-03-01T12:00')).toBe(2 * 1440)
+    expect(minutesBetween('2028-01-01T00:00', '2029-01-01T00:00')).toBe(366 * 1440)
+  })
+
+  it('is negative when the second value is earlier', () => {
+    expect(minutesBetween('2026-12-01T11:00', '2026-12-01T10:00')).toBe(-60)
+  })
+
+  it('is the inverse of addMinutes', () => {
+    const start = '2028-02-28T23:50'
+    expect(minutesBetween(start, addMinutes(start, 5000))).toBe(5000)
+  })
+
+  it('throws on a value that is not "YYYY-MM-DDTHH:mm"', () => {
+    expect(() => minutesBetween('', '2026-12-01T10:00')).toThrow()
+    expect(() => minutesBetween('2026-12-01T10:00', '')).toThrow()
+  })
+})
+
+describe('endForStartChange (new end when the start changes)', () => {
+  it('keeps the current duration', () => {
+    expect(endForStartChange('2026-12-01T10:00', '2026-12-01T11:30', '2026-12-01T14:00')).toBe(
+      '2026-12-01T15:30',
+    )
+  })
+
+  it('moves the end past the old end when the start moves after it', () => {
+    expect(endForStartChange('2026-12-01T10:00', '2026-12-01T11:00', '2026-12-01T12:00')).toBe(
+      '2026-12-01T13:00',
+    )
+  })
+
+  it('keeps the duration across days and leap years', () => {
+    expect(endForStartChange('2028-02-28T23:00', '2028-02-29T01:00', '2028-02-29T23:00')).toBe(
+      '2028-03-01T01:00',
+    )
+  })
+
+  it('uses the new duration after the end was changed', () => {
+    const end = '2026-12-01T12:00' // user changed the end: duration is now 120 min
+    expect(endForStartChange('2026-12-01T10:00', end, '2026-12-02T09:00')).toBe('2026-12-02T11:00')
+  })
+
+  it('uses 30 minutes when the end is empty', () => {
+    expect(endForStartChange('2026-12-01T10:00', '', '2026-12-01T14:00')).toBe('2026-12-01T14:30')
+  })
+
+  it('uses 30 minutes when the old start is empty or invalid', () => {
+    expect(endForStartChange('', '2026-12-01T11:00', '2026-12-01T14:00')).toBe('2026-12-01T14:30')
+  })
+
+  it('returns an empty end when the new start is empty or still being typed', () => {
+    expect(endForStartChange('2026-12-01T10:00', '2026-12-01T11:00', '')).toBe('')
   })
 })
 

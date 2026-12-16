@@ -16,6 +16,7 @@ export function MiniCalendar({ onSelectDate }: MiniCalendarProps) {
         plugins={[dayGridPlugin, interactionPlugin]}
         initialView="dayGridMonth"
         timeZone="UTC"
+        firstDay={1}
         now={() => formatFormDate(new Date())}
         headerToolbar={{ left: 'title', right: 'prev,next' }}
         fixedWeekCount={false}

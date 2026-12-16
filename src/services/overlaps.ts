@@ -2,7 +2,8 @@ import { api } from '@/lib/api'
 import type { AppointmentPayload } from '@/lib/appointmentForm'
 import type { Appointment } from '@/types'
 
-type OverlapQuery = Pick<AppointmentPayload, 'calendar_id' | 'start_date_time' | 'end_date_time'>
+type OverlapQuery = Pick<AppointmentPayload, 'calendar_id' | 'start_date_time'> &
+  Partial<Pick<AppointmentPayload, 'end_date_time'>>
 
 // Takes the API-formatted values from formToPayload (no conversion here).
 // Send appointmentId when editing so the appointment does not collide with itself.
